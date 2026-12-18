@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OmniAI 博客 · ZJU-OmniAI</title>
+<meta name="description" content="浙江大学 OmniAI 团队的技术报告、模型评测与研究笔记。从数字世界到物理世界：感知 → 推理 → 行动 → 记忆。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://zju-omniai.github.io/blog/">
+<link rel="alternate" type="application/rss+xml" title="ZJU-OmniAI Blog" href="feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OmniAI 博客 · ZJU-OmniAI">
+<meta property="og:description" content="浙江大学 OmniAI 团队的技术报告、模型评测与研究笔记。从数字世界到物理世界：感知 → 推理 → 行动 → 记忆。">
+<meta property="og:url" content="https://zju-omniai.github.io/blog/">
+<meta property="og:image" content="https://zju-omniai.github.io/blog/covers/wall-oss-eval.jpg">
+<style>:root{--bg:#F8FBFF;--surface:#FFFFFF;--sunk:#EEF4FC;--line:#DCE6F3;--ink:#0B2447;--body:#38526F;--muted:#6A819F;
+--brand:#0B6BE0;--brand-ink:#0549A0;--brand-soft:#E6F0FD;--hero0:#EAF2FD;
+--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+--serif:"Source Serif 4","Songti SC","STSong","Noto Serif SC",Georgia,serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1322;--surface:#111D31;--sunk:#14223A;--line:#24395C;
+--ink:#EAF2FF;--body:#B7C7DD;--muted:#8398B6;--brand:#69C0FF;--brand-ink:#A3E3FF;--brand-soft:#16294A;--hero0:#10203A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1322;--surface:#111D31;--sunk:#14223A;--line:#24395C;--ink:#EAF2FF;--body:#B7C7DD;--muted:#8398B6;
+--brand:#69C0FF;--brand-ink:#A3E3FF;--brand-soft:#16294A;--hero0:#10203A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:17px;margin-right:auto;white-space:nowrap}
+.brand .logo{width:28px;height:28px}
+.brand span{font-weight:500;color:var(--muted);font-size:15px;padding-left:10px;border-left:1px solid var(--line)}
+.top nav{display:flex;gap:18px;font-size:14px;white-space:nowrap}
+.top nav a{color:var(--body)}.top nav a:hover{color:var(--brand)}
+@media (max-width:560px){.top nav .opt{display:none}}
+.hero{background:radial-gradient(1200px 380px at 80% -40%,var(--hero0),transparent 70%),var(--bg);border-bottom:1px solid var(--line)}
+.hero .wrap{padding-top:56px;padding-bottom:44px}
+.eyebrow{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand)}
+.hero h1{margin:0;color:var(--ink);font-size:clamp(32px,5vw,46px);line-height:1.15;letter-spacing:-.01em}
+.lead{margin:14px 0 0;max-width:40em;font-size:clamp(16px,2vw,18px);color:var(--body)}
+.loop{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;font-size:13px;font-weight:600}
+.loop span{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.loop i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.loop b{color:var(--muted);font-weight:400;align-self:center}
+main{padding-top:36px;padding-bottom:64px}
+.label{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+.feature{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;transition:border-color .2s,box-shadow .2s,transform .2s}
+.feature:hover{border-color:var(--brand);box-shadow:0 10px 30px -14px rgba(11,36,71,.35);transform:translateY(-1px)}
+.feature .cover{background:var(--sunk);aspect-ratio:16/9;align-self:stretch}
+.feature .cover img{display:block;width:100%;height:100%;object-fit:cover}
+.feature .txt{padding:26px 28px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--muted)}
+.type{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink);font-weight:700;font-size:12.5px}
+.tag{color:var(--muted)}.tag::before{content:"#"}
+.feature h2{margin:4px 0 0;color:var(--ink);font-family:var(--serif);font-size:clamp(24px,3vw,30px);line-height:1.2}
+.feature .sub{margin:0;color:var(--ink);font-size:16px;line-height:1.6}
+.feature .sum{margin:0;color:var(--body);font-size:15px}
+.feature .by{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--muted);padding-top:6px}
+.feature .go{color:var(--brand);font-weight:700;white-space:nowrap}
+@media (max-width:820px){.feature{grid-template-columns:1fr}.feature .txt{padding:20px}}
+.archive{margin-top:48px}
+.archive-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.archive-head .label{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:600 13px var(--sans);color:var(--body);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.year{margin:22px 0 4px;font-size:14px;font-weight:700;color:var(--ink)}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:14px 4px;border-top:1px solid var(--line);color:inherit}
+.row:hover .t{color:var(--brand)}
+.row time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.row .t{display:block;color:var(--ink);font-weight:700;font-size:17px;line-height:1.45}
+.row .s{display:block;color:var(--body);font-size:14.5px;line-height:1.6;margin-top:2px}
+@media (max-width:560px){.row{grid-template-columns:1fr;gap:4px}.row .type{justify-self:start}}
+footer{border-top:1px solid var(--line);background:var(--surface);font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;padding-top:24px;padding-bottom:32px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:var(--body)}footer a:hover{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.feature{transition:none}.feature:hover{transform:none}}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="./"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="omniLogoTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B6BE0"/><stop offset="1" stop-color="#5CC0FA"/></linearGradient></defs><circle cx="16" cy="16" r="10.5" fill="none" stroke="url(#omniLogoTop)" stroke-width="3"/><circle cx="16" cy="5.5" r="3.6" fill="#0B8A9A"/><circle cx="26.5" cy="16" r="3.6" fill="#1E5FD0"/><circle cx="16" cy="26.5" r="3.6" fill="#1C8754"/><circle cx="5.5" cy="16" r="3.6" fill="#5B4CC4"/></svg>ZJU-OmniAI<span>Blog · 博客</span></a>
+<nav><a href="https://github.com/ZJU-OmniAI">GitHub 主页</a><a class="opt" href="https://huggingface.co/OmniAI-ZJU">Hugging Face</a><a class="opt" href="feed.xml">RSS</a></nav>
+</div></header>
+<section class="hero"><div class="wrap">
+<p class="eyebrow">ZJU-OMNIAI · 浙江大学</p>
+<h1>OmniAI 博客</h1>
+<p class="lead">技术报告、模型评测与研究笔记。从数字世界到物理世界，记录我们在具身智能、空间智能与智能体上的实践。</p>
+<div class="loop" aria-label="感知、推理、行动、记忆"><span><i style="background:#0B8A9A"></i>感知</span><b>→</b><span><i style="background:#1E5FD0"></i>推理</span><b>→</b><span><i style="background:#1C8754"></i>行动</span><b>→</b><span><i style="background:#5B4CC4"></i>记忆</span></div>
+</div></section>
+<main class="wrap">
+<p class="label">最新文章</p>
+<a class="feature" href="wall-oss-eval/"><div class="cover"><img src="covers/wall-oss-eval.jpg" alt="WALL-OSS-1.0 真机评测的四个发现：Emergent Steerability、Spatial Myopia、Knowing–Doing Gap、Residual Memorization" width="1280" height="720"></div><div class="txt"><div class="meta"><span class="type">技术报告</span><time datetime="2026-12-19">2026.12.19</time><span class="tag">VLA</span><span class="tag">真机评测</span><span class="tag">具身小脑</span></div><h2>Steerable Mind, Clumsy Hands</h2><p class="sub">自回归 VLA 的真机评测：WALL-OSS-1.0 的语义可操控性、空间推理局限与知行鸿沟</p><p class="sum">我们在真实双臂平台上零样本评测了 WALL-OSS-1.0：51 个任务、53 段视频。语言已经能在单步层面可靠地操控机器人，但空间推理和富接触操作明显滞后。</p><div class="by"><span>OmniAI 团队</span><span class="go">阅读全文 →</span></div></div></a>
+<section class="archive" aria-labelledby="all">
+<div class="archive-head"><p class="label" id="all">全部文章 · 1 篇</p></div>
+<div class="year">2026</div><a class="row" href="wall-oss-eval/" data-type="技术报告"><time datetime="2026-12-19">12.19</time><span><span class="t">Steerable Mind, Clumsy Hands</span><span class="s">自回归 VLA 的真机评测：WALL-OSS-1.0 的语义可操控性、空间推理局限与知行鸿沟</span></span><span class="type">技术报告</span></a>
+</section>
+</main>
+<footer><div class="wrap">
+<span>© 2026 ZJU-OmniAI · 浙江大学 · 文章版权归作者所有，转载请注明出处</span>
+<nav><a href="https://github.com/ZJU-OmniAI">GitHub 主页</a><a href="https://huggingface.co/OmniAI-ZJU">Hugging Face</a><a href="https://www.xiaohongshu.com/user/profile/68c51ab7000000001901f242">小红书</a><a href="feed.xml">RSS</a></nav>
+</div></footer>
+
+</body>
+</html>
