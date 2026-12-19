@@ -37,8 +37,11 @@
         "具身智能"
       ],
       "title": "Jev：结构化决策模型及其在 Agent 与具身智能中的应用",
+      "title_en": "Jev: Structured Decision Models for Agents and Embodied Intelligence",
       "subtitle": "从类型化判断出发，梳理状态表示、动作选择与执行反馈之间的关系",
+      "subtitle_en": "Connecting typed judgments with state representation, action selection, and execution feedback",
       "summary": "Jev 把一部分模型调用变成结构化判断：返回候选选择、等级评分、命题概率或图像定位。本文梳理它的接口与社区实现，以及在软件 Agent、机器人导航和局部控制中的用法与局限，附 72 页完整报告。",
+      "summary_en": "Jev turns part of a model's calls into structured judgments: a choice among candidates, a graded score, a probability, or an image location. This survey covers its interface and community implementations, and how it is used, and where it falls short, in software agents, robot navigation, and local control. A 72-page report is included.",
       "authors": [
         "Jiahao Chen",
         "Acceleter",
@@ -64,8 +67,11 @@
         "强化学习"
       ],
       "title": "Closed-Loop VLA Agents",
+      "title_en": "Closed-Loop VLA Agents",
       "subtitle": "从闭环执行到自主进化的机器人智能体",
+      "subtitle_en": "From closed-loop execution to self-evolving robotic agents",
       "summary": "VLA 的进步不只来自更大的模型和更多示范数据，更来自反馈、预测与学习逐步进入机器人的决策闭环。本文按执行闭环、预测闭环、学习闭环三层梳理代表工作和开放问题。",
+      "summary_en": "VLA models improve not only through larger models and more demonstrations, but as feedback, prediction, and learning enter the robot's decision loop. This survey organizes representative work and open problems into three loops: execution, prediction, and learning.",
       "authors": [
         "OmniAI 团队"
       ],
@@ -87,8 +93,11 @@
         "具身智能"
       ],
       "title": "World Model：从环境表征、未来预测到具身行动",
+      "title_en": "World Models: From Environment Representations and Future Prediction to Embodied Action",
       "subtitle": "理解当前状态，预测动作后果，让想象中的未来参与真实世界的决策",
+      "subtitle_en": "Represent the current state, predict action consequences, and use imagined futures to guide real-world decisions",
       "summary": "从世界模型的基本概念讲起，介绍 World Action Models 怎样把预测用于动作生成，再按长期一致性、物理正确性、面向决策的表征等问题梳理代表工作、评测基准与开放问题。",
+      "summary_en": "Starting from the basics of world models, this survey explains how world action models turn prediction into actions, then reviews representative work, benchmarks, and open problems around long-horizon consistency, physical correctness, and decision-oriented representations.",
       "authors": [
         "OmniAI 团队"
       ],

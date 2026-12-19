@@ -86,12 +86,33 @@ def dotted(date: str) -> str:
     return date.replace('-', '.')
 
 
-def authors_of(p: Post) -> str:
-    return '、'.join(p.get('authors') or ['OmniAI 团队'])
+TEAM = {'zh': 'OmniAI 团队', 'en': 'OmniAI Team'}
+TYPE_EN = {'技术报告': 'Technical Report', '调研报告': 'Survey', '模型评测': 'Model Evaluation', '研究笔记': 'Research Notes',
+           '论文解读': 'Paper Notes', '教程': 'Tutorial', '随笔': 'Essay'}
 
 
-def full_title(p: Post) -> str:
-    return f"{p['title']} · {p['subtitle']}" if p.get('subtitle') else str(p['title'])
+def has_en(p: Post) -> bool:
+    """True when the post also has an English page at blog/<slug>/en/index.html."""
+    return (BLOG / p['slug'] / 'en' / 'index.html').exists()
+
+
+def field(p: Post, key: str, lang: str = 'zh') -> str:
+    """A text field in the given language; English falls back to the Chinese value."""
+    return str(p.get(f'{key}_en') or p.get(key) or '') if lang == 'en' else str(p.get(key) or '')
+
+
+def authors_of(p: Post, lang: str = 'zh') -> str:
+    names = [TEAM[lang] if a == TEAM['zh'] else a for a in (p.get('authors') or [TEAM['zh']])]
+    return (', ' if lang == 'en' else '、').join(names)
+
+
+def type_of(p: Post, lang: str = 'zh') -> str:
+    return TYPE_EN.get(str(p['type']), str(p['type'])) if lang == 'en' else str(p['type'])
+
+
+def full_title(p: Post, lang: str = 'zh') -> str:
+    t, sub = field(p, 'title', lang), field(p, 'subtitle', lang)
+    return f"{t} · {sub}" if sub else t
 
 
 def replace_block(doc: str, key: str, content: str, insert_at: int) -> str:
@@ -137,44 +158,68 @@ def unblock_fonts(doc: str) -> str:
 
 # ------------------------------------------------------------------ posts
 
-def decorate(p: Post, site: dict[str, str], newer: Post | None, older: Post | None) -> None:
-    path = BLOG / p['slug'] / 'index.html'
+CHROME_TEXT = {
+    'zh': {'blog': '博客', 'all': '全部文章', 'home': 'GitHub 主页', 'newer': '← 较新的文章', 'older': '较早的文章 →',
+           'published': '本文发表于 <a href="{up}">ZJU-OmniAI 博客</a> · {date} · 作者：{authors}',
+           'cite': '转载或引用请注明出处：{url}', 'back': '← 返回博客首页', 'rss': 'RSS 订阅'},
+    'en': {'blog': 'Blog', 'all': 'All posts', 'home': 'GitHub', 'newer': '← Newer', 'older': 'Older →',
+           'published': 'Published on the <a href="{up}">ZJU-OmniAI Blog</a> · {date} · By {authors}',
+           'cite': 'When sharing or citing, please link to {url}', 'back': '← Back to the blog', 'rss': 'RSS'},
+}
+
+
+def decorate(p: Post, site: dict[str, str], newer: Post | None, older: Post | None, lang: str = 'zh') -> None:
+    """Add the shared head tags, lab bar and footer to one language version of a post."""
+    path = BLOG / p['slug'] / ('en/index.html' if lang == 'en' else 'index.html')
     if not path.exists():
         raise SystemExit(f'Missing {path.relative_to(ROOT)} for post "{p["slug"]}"')
+    T = CHROME_TEXT[lang]
+    up = '../../' if lang == 'en' else '../'
     doc = path.read_text(encoding='utf-8')
-    url = site['url'] + p['slug'] + '/'
+    zh_url = site['url'] + p['slug'] + '/'
+    url = zh_url + ('en/' if lang == 'en' else '')
     cover = site['url'] + p['cover'] if p.get('cover') else ''
+    summary = field(p, 'summary', lang)
     head = [
-        '<link rel="icon" href="../favicon.svg" type="image/svg+xml">',
+        f'<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">',
         f'<link rel="canonical" href="{esc(url)}">',
-        f'<link rel="alternate" type="application/rss+xml" title="{esc(site["title"])}" href="../feed.xml">',
-        f'<meta name="description" content="{esc(p["summary"])}">',
-        f'<meta name="author" content="{esc(authors_of(p))}">',
+        f'<link rel="alternate" type="application/rss+xml" title="{esc(site["title"])}" href="{up}feed.xml">',
+    ]
+    if has_en(p):
+        head += [f'<link rel="alternate" hreflang="zh-CN" href="{esc(zh_url)}">',
+                 f'<link rel="alternate" hreflang="en" href="{esc(zh_url)}en/">']
+    head += [
+        f'<meta name="description" content="{esc(summary)}">',
+        f'<meta name="author" content="{esc(authors_of(p, lang))}">',
         '<meta property="og:type" content="article">',
         f'<meta property="og:site_name" content="{esc(site["title"])}">',
-        f'<meta property="og:title" content="{esc(full_title(p))}">',
-        f'<meta property="og:description" content="{esc(p["summary"])}">',
+        f'<meta property="og:title" content="{esc(full_title(p, lang))}">',
+        f'<meta property="og:description" content="{esc(summary)}">',
         f'<meta property="og:url" content="{esc(url)}">',
         f'<meta property="article:published_time" content="{esc(p["date"])}">',
     ]
     if cover:
         head += [f'<meta property="og:image" content="{esc(cover)}">', '<meta name="twitter:card" content="summary_large_image">']
     head.append(f'<style>{CHROME_CSS.strip()}</style>')
-    bar = ('<div class="omni-bar" role="navigation" aria-label="ZJU-OmniAI 博客"><div class="omni-bar-in">'
-           f'<a class="omni-brand" href="../">{LOGO.format(cls="omni-logo", gid="omniLogoBar")}<span>ZJU-OmniAI</span><em>博客</em></a>'
-           '<span class="omni-links"><a href="../">全部文章</a>'
-           f'<a class="omni-hide" href="{esc(site["github"])}">GitHub 主页</a></span></div></div>')
+    bar = (f'<div class="omni-bar" role="navigation" aria-label="ZJU-OmniAI {T["blog"]}"><div class="omni-bar-in">'
+           f'<a class="omni-brand" href="{up}">{LOGO.format(cls="omni-logo", gid="omniLogoBar")}<span>ZJU-OmniAI</span><em>{T["blog"]}</em></a>'
+           f'<span class="omni-links"><a href="{up}">{T["all"]}</a>'
+           f'<a class="omni-hide" href="{esc(site["github"])}">{T["home"]}</a></span></div></div>')
+
+    def link(q: Post) -> str:
+        return f'{up}{esc(q["slug"])}/' + ('en/' if lang == 'en' and has_en(q) else '')
+
     pn = []
     if newer:
-        pn.append(f'<a href="../{esc(newer["slug"])}/"><small>← 较新的文章</small>{esc(newer["title"])}</a>')
+        pn.append(f'<a href="{link(newer)}"><small>{T["newer"]}</small>{esc(field(newer, "title", lang) if has_en(newer) else newer["title"])}</a>')
     if older:
-        pn.append(f'<a class="omni-older" href="../{esc(older["slug"])}/"><small>较早的文章 →</small>{esc(older["title"])}</a>')
+        pn.append(f'<a class="omni-older" href="{link(older)}"><small>{T["older"]}</small>{esc(field(older, "title", lang) if has_en(older) else older["title"])}</a>')
     foot = ('<section class="omni-foot"><div class="omni-foot-in">'
-            f'<div>本文发表于 <a href="../">ZJU-OmniAI 博客</a> · {esc(dotted(p["date"]))} · 作者：{esc(authors_of(p))}</div>'
-            f'<div class="omni-cite">转载或引用请注明出处：{esc(url)}</div>'
+            '<div>' + T['published'].format(up=up, date=esc(dotted(p['date'])), authors=esc(authors_of(p, lang))) + '</div>'
+            f'<div class="omni-cite">{T["cite"].format(url=esc(url))}</div>'
             + (f'<div class="omni-pn">{"".join(pn)}</div>' if pn else '')
-            + '<div class="omni-nav"><a href="../">← 返回博客首页</a>'
-            f'<a href="{esc(site["github"])}">GitHub 主页</a><a href="../feed.xml">RSS 订阅</a></div>'
+            + f'<div class="omni-nav"><a href="{up}">{T["back"]}</a>'
+            f'<a href="{esc(site["github"])}">{T["home"]}</a><a href="{up}feed.xml">{T["rss"]}</a></div>'
             '</div></section>')
     doc = unblock_fonts(doc)
     doc = replace_block(doc, 'head', '\n'.join(head), head_pos(doc))
@@ -240,10 +285,12 @@ main{padding-top:36px;padding-bottom:64px}
 .year{margin:22px 0 4px;font-size:14px;font-weight:700;color:var(--ink)}
 .row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:14px 4px;border-top:1px solid var(--line);color:inherit}
 .row:hover .t{color:var(--brand)}
+.row .tags{display:flex;gap:6px;align-items:center}
+.row .en{display:inline-block;padding:0 7px;border:1px solid var(--line);border-radius:999px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .row time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
 .row .t{display:block;color:var(--ink);font-weight:700;font-size:17px;line-height:1.45}
 .row .s{display:block;color:var(--body);font-size:14.5px;line-height:1.6;margin-top:2px}
-@media (max-width:560px){.row{grid-template-columns:1fr;gap:4px}.row .type{justify-self:start}}
+@media (max-width:560px){.row{grid-template-columns:1fr;gap:4px}.row .tags{justify-self:start}}
 footer{border-top:1px solid var(--line);background:var(--surface);font-size:13.5px;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;padding-top:24px;padding-bottom:32px}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
@@ -286,7 +333,8 @@ def index_page(site: dict[str, str], posts: list[Post]) -> str:
                     f'<time datetime="{esc(p["date"])}">{esc(p["date"][5:].replace("-", "."))}</time>'
                     f'<span><span class="t">{esc(p["title"])}</span>'
                     + (f'<span class="s">{esc(p["subtitle"])}</span>' if p.get('subtitle') else '')
-                    + f'</span><span class="type">{esc(p["type"])}</span></a>')
+                    + '</span><span class="tags">' + ('<span class="en" title="另有英文版 · English version available">EN</span>' if has_en(p) else '')
+                    + f'<span class="type">{esc(p["type"])}</span></span></a>')
     loop = ''.join(f'<span><i style="background:{c}"></i>{n}</span>' + ('<b>→</b>' if k < 3 else '')
                    for k, (n, c) in enumerate((('感知', '#0B8A9A'), ('推理', '#1E5FD0'), ('行动', '#1C8754'), ('记忆', '#5B4CC4'))))
     year_now = datetime.now(CST).year
@@ -380,7 +428,10 @@ def main() -> None:
         raise SystemExit('Duplicate slug in posts.json')
     posts.sort(key=lambda p: p['date'], reverse=True)
     for i, p in enumerate(posts):
-        decorate(p, site, posts[i - 1] if i > 0 else None, posts[i + 1] if i + 1 < len(posts) else None)
+        newer, older = posts[i - 1] if i > 0 else None, posts[i + 1] if i + 1 < len(posts) else None
+        decorate(p, site, newer, older)
+        if has_en(p):
+            decorate(p, site, newer, older, 'en')
     (BLOG / 'index.html').write_text(index_page(site, posts), encoding='utf-8')
     (BLOG / 'feed.xml').write_text(feed(site, posts), encoding='utf-8')
     (BLOG / 'favicon.svg').write_text(favicon(), encoding='utf-8')

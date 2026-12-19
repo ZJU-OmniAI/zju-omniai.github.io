@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World Models: From Environment Representations and Future Prediction to Embodied Action</title><!-- omni-blog:head (added by tools/build_blog.py) -->
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://zju-omniai.github.io/blog/awesome-world-model/en/">
+<link rel="alternate" type="application/rss+xml" title="ZJU-OmniAI Blog" href="../../feed.xml">
+<link rel="alternate" hreflang="zh-CN" href="https://zju-omniai.github.io/blog/awesome-world-model/">
+<link rel="alternate" hreflang="en" href="https://zju-omniai.github.io/blog/awesome-world-model/en/">
+<meta name="description" content="Starting from the basics of world models, this survey explains how world action models turn prediction into actions, then reviews representative work, benchmarks, and open problems around long-horizon consistency, physical correctness, and decision-oriented representations.">
+<meta name="author" content="OmniAI Team">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZJU-OmniAI Blog">
+<meta property="og:title" content="World Models: From Environment Representations and Future Prediction to Embodied Action · Represent the current state, predict action consequences, and use imagined futures to guide real-world decisions">
+<meta property="og:description" content="Starting from the basics of world models, this survey explains how world action models turn prediction into actions, then reviews representative work, benchmarks, and open problems around long-horizon consistency, physical correctness, and decision-oriented representations.">
+<meta property="og:url" content="https://zju-omniai.github.io/blog/awesome-world-model/en/">
+<meta property="article:published_time" content="2026-04-04">
+<meta property="og:image" content="https://zju-omniai.github.io/blog/covers/awesome-world-model.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0}
+.omni-bar{background:#0B2447;color:#EAF2FF;font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;position:relative;z-index:20}
+.omni-bar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px))}
+.omni-bar a{color:inherit;text-decoration:none}
+.omni-bar .omni-brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.01em;margin-right:auto}
+.omni-bar .omni-brand em{font-style:normal;font-weight:500;color:#9FC3F0;padding-left:8px;border-left:1px solid #2C4A78}
+.omni-bar .omni-logo{width:22px;height:22px;flex:none}
+.omni-bar .omni-links{display:flex;gap:16px;color:#B7C7DD}
+.omni-bar .omni-links a:hover{color:#FFFFFF}
+@media (max-width:520px){.omni-bar .omni-links .omni-hide{display:none}}
+.omni-foot{margin:56px 0 0;padding:28px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));background:#F2F6FC;border-top:1px solid #DCE6F3;color:#38526F;font:14px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif}
+.omni-foot-in{max-width:740px;margin:0 auto;display:grid;gap:10px}
+.omni-foot a{color:#0B6BE0;text-decoration:none}.omni-foot a:hover{text-decoration:underline}
+.omni-foot .omni-cite{font-size:13px;color:#6A819F;word-break:break-all}
+.omni-foot .omni-pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.omni-foot .omni-pn a{display:block;padding:12px 14px;border:1px solid #DCE6F3;border-radius:10px;background:#FFFFFF;color:#0B2447}
+.omni-foot .omni-pn a:hover{border-color:#0B6BE0;text-decoration:none}
+.omni-foot .omni-pn small{display:block;color:#6A819F;font-size:12px}
+.omni-foot .omni-pn .omni-older{grid-column:2;text-align:right}
+.omni-foot .omni-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
+@media (prefers-color-scheme:dark){
+.omni-foot{background:#0B1322;border-top-color:#24395C;color:#B7C7DD}
+.omni-foot a{color:#69C0FF}.omni-foot .omni-cite,.omni-foot .omni-pn small{color:#8398B6}
+.omni-foot .omni-pn a{background:#111D31;border-color:#24395C;color:#EAF2FF}}</style>
+<!-- /omni-blog:head -->
+
+<meta name="generator" content="tools/sync_github_posts.py from ZJU-OmniAI/Awesome-World-Model/README.md">
+<style>:root{--bg:#F8FBFF;--surface:#FFFFFF;--sunk:#EEF4FC;--line:#DCE6F3;--ink:#0B2447;--body:#2C4563;--muted:#6A819F;
+--brand:#0B6BE0;--brand-ink:#0549A0;--brand-soft:#E6F0FD;--code:#F2F6FC;
+--note:#0B6BE0;--tip:#1C8754;--important:#5B4CC4;--warning:#B5830C;--caution:#C0453B;
+--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+--serif:"Source Serif 4","Songti SC","STSong","Noto Serif SC",Georgia,serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1322;--surface:#111D31;--sunk:#14223A;--line:#24395C;
+--ink:#EAF2FF;--body:#C3D1E4;--muted:#8398B6;--brand:#69C0FF;--brand-ink:#A3E3FF;--brand-soft:#16294A;--code:#14223A;
+--note:#69C0FF;--tip:#41BE7E;--important:#9086F2;--warning:#E1AE48;--caution:#E8776D;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16.5px/1.85 var(--sans);-webkit-font-smoothing:antialiased}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+header.ph{background:var(--surface);border-bottom:1px solid var(--line);padding:56px 0 36px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg);font-size:13px;font-weight:600}
+.lang a,.lang span{padding:2px 12px;border-radius:999px;color:var(--muted)}
+.lang span{background:var(--ink);color:var(--surface)}
+.lang a:hover{color:var(--brand);text-decoration:none}
+header.ph h1{margin:0;color:var(--ink);font-family:var(--serif);font-size:clamp(30px,4.6vw,46px);line-height:1.18;letter-spacing:-.01em;text-wrap:balance}
+header.ph .sub{margin:14px 0 0;color:var(--ink);font-size:clamp(17px,2.2vw,20px);line-height:1.6}
+header.ph .meta{margin:16px 0 0;color:var(--muted);font-size:14px}
+.src{margin-top:28px}
+.src .box{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font-size:14.5px;line-height:1.7;color:var(--ink)}
+.src .box svg{flex:none;width:22px;height:22px;fill:currentColor}
+.src .box p{margin:0;flex:1 1 300px}
+.src .btns{display:flex;gap:8px;flex-wrap:wrap}
+.src .btn{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid var(--brand);color:var(--brand);font-weight:600;font-size:13.5px;white-space:nowrap}
+.src .btn.solid{background:var(--brand);color:var(--surface)}
+.src .btn:hover{text-decoration:none;filter:brightness(1.08)}
+article.md{padding-top:12px;padding-bottom:24px;overflow-wrap:break-word}
+.md h1,.md h2,.md h3,.md h4{color:var(--ink);line-height:1.4;scroll-margin-top:16px;position:relative}
+.md h1{font-size:26px;margin:56px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:var(--serif)}
+.md h2{font-size:22px;margin:44px 0 14px;font-family:var(--serif)}
+.md h1+h2{margin-top:24px}
+.md h3{font-size:18.5px;margin:32px 0 10px}
+.md h4{font-size:16.5px;margin:24px 0 8px}
+.md .anchor{margin-left:.4em;color:var(--muted);opacity:0;font-weight:400;text-decoration:none}
+.md h1:hover .anchor,.md h2:hover .anchor,.md h3:hover .anchor,.md h4:hover .anchor{opacity:1}
+.md p,.md ul,.md ol,.md blockquote,.md .table,.md pre,.md details,.md .markdown-alert{margin:0 0 16px}
+.md ul,.md ol{padding-left:1.6em}.md li+li{margin-top:4px}.md li>ul,.md li>ol{margin:4px 0 0}
+.md strong{color:var(--ink)}
+.md hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.md img{max-width:100%;height:auto;border-radius:8px}
+.md p>a>img:only-child,.md p>img:only-child{display:block;margin:8px auto;background:#fff;padding:6px;border:1px solid var(--line)}
+.md img[src*="shields.io"],.md img[src*="awesome.re"]{display:inline;background:none;padding:0;border:0;border-radius:0;margin:0}
+.md blockquote{padding:4px 0 4px 18px;border-left:3px solid var(--brand);color:var(--body)}
+.md blockquote p{margin:6px 0}
+.md code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.15em .4em;border-radius:5px}
+.md pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+.md pre code{background:none;padding:0;font-size:13.5px}
+.md pre.mermaid{background:var(--surface);text-align:center;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.md pre.mermaid[data-processed]{color:inherit}
+.md .table{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.md table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.65}
+.md th{background:var(--sunk);color:var(--ink);text-align:left;font-weight:700}
+.md th,.md td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.md td{min-width:96px}
+.md tr:last-child td{border-bottom:0}
+.md .math-display{display:block;overflow-x:auto;overflow-y:hidden;padding:6px 0;text-align:center}
+.md details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--surface)}
+.md summary{cursor:pointer;color:var(--ink);font-weight:600}
+.md .markdown-alert{padding:10px 16px;border-left:4px solid var(--note);background:var(--surface);border-radius:0 10px 10px 0}
+.md .markdown-alert-title{display:flex;align-items:center;gap:6px;font-weight:700;margin:0 0 4px;color:var(--note)}
+.md .markdown-alert-title svg{fill:currentColor}
+.md .markdown-alert-tip{border-color:var(--tip)}.md .markdown-alert-tip .markdown-alert-title{color:var(--tip)}
+.md .markdown-alert-important{border-color:var(--important)}.md .markdown-alert-important .markdown-alert-title{color:var(--important)}
+.md .markdown-alert-warning{border-color:var(--warning)}.md .markdown-alert-warning .markdown-alert-title{color:var(--warning)}
+.md .markdown-alert-caution{border-color:var(--caution)}.md .markdown-alert-caution .markdown-alert-title{color:var(--caution)}
+.md g-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.md .task-list-item{list-style:none}.md .task-list-item input{margin:0 .4em 0 -1.4em}
+.endsrc{margin-top:8px;margin-bottom:8px}
+@media (max-width:600px){body{font-size:16px}header.ph{padding:40px 0 28px}.md h1{font-size:23px}.md h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+</head>
+<body><!-- omni-blog:bar (added by tools/build_blog.py) -->
+<div class="omni-bar" role="navigation" aria-label="ZJU-OmniAI Blog"><div class="omni-bar-in"><a class="omni-brand" href="../../"><svg class="omni-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="omniLogoBar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B6BE0"/><stop offset="1" stop-color="#5CC0FA"/></linearGradient></defs><circle cx="16" cy="16" r="10.5" fill="none" stroke="url(#omniLogoBar)" stroke-width="3"/><circle cx="16" cy="5.5" r="3.6" fill="#0B8A9A"/><circle cx="26.5" cy="16" r="3.6" fill="#1E5FD0"/><circle cx="16" cy="26.5" r="3.6" fill="#1C8754"/><circle cx="5.5" cy="16" r="3.6" fill="#5B4CC4"/></svg><span>ZJU-OmniAI</span><em>Blog</em></a><span class="omni-links"><a href="../../">All posts</a><a class="omni-hide" href="https://github.com/ZJU-OmniAI">GitHub</a></span></div></div>
+<!-- /omni-blog:bar -->
+
+<header class="ph"><div class="col">
+<div class="top"><p class="kicker">Survey</p><nav class="lang" aria-label="语言 / Language"><a href="../" hreflang="zh-CN" lang="zh-CN">中文</a><span aria-current="page">English</span></nav></div>
+<h1>World Models: From Environment Representations and Future Prediction to Embodied Action</h1>
+<p class="sub">Represent the current state, predict action consequences, and use imagined futures to guide real-world decisions</p>
+<p class="meta">First published 2026.04.04 · Last updated 2026.10.30 · By OmniAI Team</p>
+</div></header>
+<div class="src col"><div class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><p>This article is kept in sync with the GitHub repository <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model"><b>ZJU-OmniAI/Awesome-World-Model</b></a>. Stars are welcome, and so are issues and pull requests that add papers or fix errors.</p><span class="btns"><a class="btn solid" href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/README.md">View on GitHub</a></span></div></div>
+<article class="md col">
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/eb41c9cad317de8c90f68a4283b8030bac94ad6fbb94709fb45d041da349025b/68747470733a2f2f617765736f6d652e72652f62616467652e737667" alt="Awesome" data-canonical-src="https://awesome.re/badge.svg" style="max-width: 100%;"></a><br>
+<a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/LICENSE.txt"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/3eafd48086fd5d817520fceb9a42b8a346b8451c80038127c89e3c7205f7d2a8/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4170616368652d2d322e302d626c75652e737667" alt="License: Apache-2.0" data-canonical-src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" style="max-width: 100%;"></a><br>
+<a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/50fc3ec381bf49445f2e1f7cbd7ec6d2f0b3ba4dc4049c458601b1b22e34a1d1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f5061706572732d36372d626c75652e737667" alt="Papers" data-canonical-src="https://img.shields.io/badge/Papers-67-blue.svg" style="max-width: 100%;"></a></p>
+<blockquote>
+<p><strong>World models: from environment representations and future prediction to embodied action.</strong></p>
+<p>Represent the current state, predict action consequences, and use imagined futures to guide decisions in the real world.</p>
+</blockquote>
+<p>World models learn internal representations of environments and how those environments change, connecting visual understanding, video generation, model-based reinforcement learning, and robot control. For embodied intelligence, three questions become central: <strong>what should a model predict, how should predictions inform actions, and how can predictions remain reliable over long interactions?</strong></p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md">Paper index</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/01-world-model-primer.md">World model foundations</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/02-world-action-models.md">World Action Models</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/03-problem-taxonomy.md">Research problems and methods</a></p>
+<h2 id="contents">Contents<a class="anchor" href="#contents" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><a href="#primer">1. World model primer</a></li>
+<li><a href="#wam">2. World Action Models: from prediction to action</a></li>
+<li><a href="#problems">3. Research problems and representative methods</a></li>
+<li><a href="#evaluation">4. Benchmarks and experimental results</a></li>
+<li><a href="#discussion">5. Open questions</a></li>
+<li><a href="#resources">6. Papers and learning resources</a></li>
+</ul>
+<p><a id="primer"></a></p>
+<h2 id="1-world-model-primer">1. World model primer<a class="anchor" href="#1-world-model-primer" aria-label="链接到本节">#</a></h2>
+<h3 id="11-state-representations-and-dynamics">1.1 State representations and dynamics<a class="anchor" href="#11-state-representations-and-dynamics" aria-label="链接到本节">#</a></h3>
+<p>Consider a robot pushing a cup across a table. The current image shows the cup's appearance and location, but its velocity, contact state, and occluded parts may require a history of observations. A world model first forms an internal state, then predicts how candidate actions will change the cup and its surroundings.</p>
+<p><span class="math math-display">$$
+z_t = E(o_{\le t},a_{\lt t}),\qquad
+\hat z_{t+1} \sim p_\theta(z_{t+1}\mid z_t,a_t).
+$$</span></p>
+<p>Here, <span class="math">$o_t$</span> denotes an observation, <span class="math">$z_t$</span> an internal state, and <span class="math">$a_t$</span> an action. States may contain latent features, objects, 3D structure, or memory. Predicted states can be decoded into images and video, or used directly for planning and policy learning. <a href="https://arxiv.org/abs/1803.10122" rel="nofollow">World Models</a> combines visual compression, temporal dynamics, and control; <a href="https://arxiv.org/abs/1912.01603" rel="nofollow">Dreamer</a> learns policies and value functions from imagined trajectories in latent space.</p>
+<pre class="mermaid">flowchart LR
+    O[&quot;Observations and history&quot;] --&gt; S[&quot;Internal state and memory&quot;]
+    S --&gt; W[&quot;World dynamics&quot;]
+    A[&quot;Candidate actions&quot;] --&gt; W
+    W --&gt; F[&quot;Future states and outcomes&quot;]
+    F --&gt; P[&quot;Planning, evaluation, and policy learning&quot;]
+    P --&gt; E[&quot;Execution in the environment&quot;]
+    E --&gt; O
+</pre>
+
+<p>World models can inform decisions at several stages: generating imagined training trajectories, comparing candidate actions at inference, or providing predictive features to an action model. The prediction horizon, state representation, and downstream use determine which aspects of the environment the model needs to learn.</p>
+<h3 id="12-from-latent-dynamics-to-interactive-worlds">1.2 From latent dynamics to interactive worlds<a class="anchor" href="#12-from-latent-dynamics-to-interactive-worlds" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Date</th>
+<th>Work</th>
+<th>Main contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2018-03-27</td>
+<td><a href="https://arxiv.org/abs/1803.10122" rel="nofollow">World Models</a></td>
+<td>Combines visual compression and temporal dynamics, including control learned in an imagined environment</td>
+</tr>
+<tr>
+<td>2019-12-03</td>
+<td><a href="https://arxiv.org/abs/1912.01603" rel="nofollow">Dreamer</a></td>
+<td>Learns policies and value functions through latent imagination</td>
+</tr>
+<tr>
+<td>2023-01-10</td>
+<td><a href="https://arxiv.org/abs/2301.04104" rel="nofollow">DreamerV3</a></td>
+<td>Learns world models and behaviors across diverse tasks with a unified configuration</td>
+</tr>
+<tr>
+<td>2023-01-19</td>
+<td><a href="https://arxiv.org/abs/2301.08243" rel="nofollow">I-JEPA</a></td>
+<td>Learns visual features by predicting representations of image regions</td>
+</tr>
+<tr>
+<td>2024-08-27</td>
+<td><a href="https://arxiv.org/abs/2408.14837" rel="nofollow">GameNGen</a></td>
+<td>Simulates interactive DOOM dynamics through action-conditioned video generation</td>
+</tr>
+<tr>
+<td>2025-06-11</td>
+<td><a href="https://arxiv.org/abs/2506.09985" rel="nofollow">V-JEPA 2</a></td>
+<td>Connects video representation learning, future prediction, and robot planning</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>These methods develop different prediction targets: Dreamer learns latent dynamics, I-JEPA predicts image-region representations, and GameNGen generates subsequent frames conditioned on actions. I-JEPA provides a visual representation learning method; temporal and action conditioning extend prediction to interactions and their consequences.</p>
+<p>Video generation broadens the scenes and changes that world models can represent. <a href="https://openai.com/index/video-generation-models-as-world-simulators/" rel="nofollow">Sora</a> explores simulation through video models, while <a href="https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/" rel="nofollow">Genie 3</a> targets interactive world generation. Control additionally requires persistent state and accurate responses to specific actions.</p>
+<h3 id="13-applications">1.3 Applications<a class="anchor" href="#13-applications" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Application</th>
+<th>Modeled state and interaction</th>
+<th>Representative work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Games and interactive environments</td>
+<td>Scene and character changes caused by control inputs</td>
+<td><a href="https://arxiv.org/abs/2408.14837" rel="nofollow">GameNGen</a></td>
+</tr>
+<tr>
+<td>Robot manipulation</td>
+<td>Object motion, contact, visual plans, and robot actions</td>
+<td><a href="https://arxiv.org/abs/2605.12090" rel="nofollow">World Action Models</a></td>
+</tr>
+<tr>
+<td>Driving and traffic</td>
+<td>Road participants, trajectories, and driving outcomes</td>
+<td><a href="https://arxiv.org/abs/2410.18072" rel="nofollow">WorldSimBench</a></td>
+</tr>
+<tr>
+<td>Social simulation</td>
+<td>Individual memory, plans, and multi-agent interactions</td>
+<td><a href="https://arxiv.org/abs/2304.03442" rel="nofollow">Generative Agents</a></td>
+</tr>
+<tr>
+<td>Web agents</td>
+<td>Webpage states and the consequences of candidate operations</td>
+<td><a href="https://arxiv.org/abs/2411.06559" rel="nofollow">WebDreamer</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>State and action have different meanings across these applications. Robot manipulation places particular demands on object geometry, contact dynamics, and embodiment constraints: world predictions must ultimately connect to executable control.</p>
+<p><a id="wam"></a></p>
+<h2 id="2-world-action-models-from-prediction-to-action">2. World Action Models: from prediction to action<a class="anchor" href="#2-world-action-models-from-prediction-to-action" aria-label="链接到本节">#</a></h2>
+<h3 id="21-connecting-world-models-and-action-models">2.1 Connecting world models and action models<a class="anchor" href="#21-connecting-world-models-and-action-models" aria-label="链接到本节">#</a></h3>
+<p>World Action Models (WAMs) combine predictive world modeling with action generation. A VLA policy outputs actions from observations and instructions; an action-conditioned world model predicts the consequences of specified actions; goal-conditioned visual planning generates future states associated with a task. <a href="https://arxiv.org/abs/2605.12090" rel="nofollow">World Action Models: The Next Frontier in Embodied AI</a></p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Model</th>
+<th>Formulation</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VLA policy</td>
+<td><span class="math">$p(a\mid o,\ell)$</span></td>
+<td>Generates actions from observations and instructions</td>
+</tr>
+<tr>
+<td>Action-conditioned world model</td>
+<td><span class="math">$p(o'\mid o,a)$</span></td>
+<td>Predicts future observations caused by a given action</td>
+</tr>
+<tr>
+<td>Goal-conditioned visual planning</td>
+<td><span class="math">$p(o'\mid o,\ell)$</span></td>
+<td>Generates visual plans or subgoals for a task</td>
+</tr>
+<tr>
+<td>Cascaded WAM</td>
+<td><span class="math">$p(o'\mid o,\ell),p(a\mid o',o,\ell)$</span></td>
+<td>Predicts a future, then extracts actions from it</td>
+</tr>
+<tr>
+<td>Joint WAM</td>
+<td><span class="math">$p(o',a\mid o,\ell)$</span></td>
+<td>Learns future observations and actions together</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Here, <span class="math">$o$</span> is the current observation, <span class="math">$o'$</span> a future observation, <span class="math">$a$</span> an action, and <span class="math">$\ell$</span> a language instruction. History and proprioception can provide additional context. Futures can also take the form of latent features or motion trajectories without requiring full RGB video generation.</p>
+<h3 id="22-what-should-a-model-predict">2.2 What should a model predict?<a class="anchor" href="#22-what-should-a-model-predict" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Prediction target</th>
+<th>Role in action generation</th>
+<th>Representative work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video, keyframes, and visual subgoals</td>
+<td>Specifies desired states and decomposes long tasks</td>
+<td><a href="https://arxiv.org/abs/2302.00111" rel="nofollow">UniPi</a>, <a href="https://arxiv.org/abs/2310.10625" rel="nofollow">VLP</a>, <a href="https://arxiv.org/abs/2506.22007" rel="nofollow">RoboEnvision</a></td>
+</tr>
+<tr>
+<td>Predictive features and future latents</td>
+<td>Provides dynamics information with less pixel reconstruction</td>
+<td><a href="https://arxiv.org/abs/2412.14803" rel="nofollow">VPP</a>, <a href="https://arxiv.org/abs/2505.15659" rel="nofollow">FLARE</a>, <a href="https://arxiv.org/abs/2606.15768" rel="nofollow">LaWAM</a></td>
+</tr>
+<tr>
+<td>Geometry, flow, and object trajectories</td>
+<td>Describes where objects are and how they should move</td>
+<td><a href="https://arxiv.org/abs/2407.15208" rel="nofollow">Im2Flow2Act</a>, <a href="https://arxiv.org/abs/2506.06199" rel="nofollow">3DFlowAction</a>, <a href="https://arxiv.org/abs/2607.06559" rel="nofollow">RynnWorld-4D</a></td>
+</tr>
+<tr>
+<td>Tactile and contact states</td>
+<td>Captures physical interactions that are difficult to observe visually</td>
+<td><a href="https://arxiv.org/abs/2606.08737" rel="nofollow">Dream-Tac</a>, <a href="https://arxiv.org/abs/2607.23783" rel="nofollow">N₀-TWAM</a></td>
+</tr>
+<tr>
+<td>Value, progress, and outcomes</td>
+<td>Evaluates candidate actions, detects deviations, and supports recovery</td>
+<td><a href="https://arxiv.org/abs/2601.16163" rel="nofollow">Cosmos Policy</a>, <a href="https://arxiv.org/abs/2606.01027" rel="nofollow">τ₀-WM</a>, <a href="https://arxiv.org/abs/2606.21088" rel="nofollow">MV-WAM</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Prediction targets determine the information available to the action model. Object trajectories express intended motion, touch describes contact, and latent features reduce the burden of full video generation. Their usefulness for grasping, transport, placement, and precise insertion depends on the geometry and dynamics each task requires.</p>
+<h3 id="23-cascaded-and-joint-architectures">2.3 Cascaded and joint architectures<a class="anchor" href="#23-cascaded-and-joint-architectures" aria-label="链接到本节">#</a></h3>
+<pre class="mermaid">flowchart TB
+    W[&quot;World Action Models&quot;] --&gt; C[&quot;Cascaded: actions through predictive interfaces&quot;]
+    W --&gt; J[&quot;Joint: learning worlds and actions together&quot;]
+    C --&gt; CV[&quot;Visual plans and action decoding&quot;]
+    C --&gt; CG[&quot;Geometry or motion interfaces&quot;]
+    C --&gt; CL[&quot;Predictive features and policies&quot;]
+    J --&gt; JA[&quot;Autoregressive backbone&quot;]
+    J --&gt; JS[&quot;Shared-backbone diffusion&quot;]
+    J --&gt; JM[&quot;Multiple streams or experts&quot;]
+</pre>
+
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Connection between prediction and action</th>
+<th>Representative work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cascaded: visual planning</td>
+<td>Generates future frames, then decodes actions with an inverse dynamics model or policy</td>
+<td><a href="https://arxiv.org/abs/2302.00111" rel="nofollow">UniPi</a>, <a href="https://arxiv.org/abs/2310.10625" rel="nofollow">VLP</a>, <a href="https://arxiv.org/abs/2607.19343" rel="nofollow">MVA</a></td>
+</tr>
+<tr>
+<td>Cascaded: geometry and motion</td>
+<td>Predicts object motion, followed by learned control, kinematics, or trajectory optimization</td>
+<td><a href="https://arxiv.org/abs/2310.08576" rel="nofollow">AVDC</a>, <a href="https://arxiv.org/abs/2407.15208" rel="nofollow">Im2Flow2Act</a>, <a href="https://arxiv.org/abs/2512.24766" rel="nofollow">Dream2Flow</a></td>
+</tr>
+<tr>
+<td>Cascaded: predictive features</td>
+<td>Conditions an action model on future latents or predictive intermediate features</td>
+<td><a href="https://arxiv.org/abs/2406.13301" rel="nofollow">ARDuP</a>, <a href="https://arxiv.org/abs/2412.14803" rel="nofollow">VPP</a>, <a href="https://arxiv.org/abs/2607.06559" rel="nofollow">RynnWorld-4D</a></td>
+</tr>
+<tr>
+<td>Joint: autoregressive backbone</td>
+<td>Shares a multimodal sequence model across world prediction and action generation</td>
+<td><a href="https://arxiv.org/abs/2506.21539" rel="nofollow">WorldVLA</a>, <a href="https://arxiv.org/abs/2511.17502" rel="nofollow">RynnVLA-002</a></td>
+</tr>
+<tr>
+<td>Joint: shared-backbone diffusion</td>
+<td>Learns future and action objectives in a shared model</td>
+<td><a href="https://arxiv.org/abs/2504.02792" rel="nofollow">UWM</a>, <a href="https://arxiv.org/abs/2505.15659" rel="nofollow">FLARE</a>, <a href="https://arxiv.org/abs/2602.15922" rel="nofollow">DreamZero</a></td>
+</tr>
+<tr>
+<td>Joint: multiple streams or experts</td>
+<td>Maintains modality-specific branches with cross-branch interaction</td>
+<td><a href="https://arxiv.org/abs/2512.13030" rel="nofollow">Motus</a>, <a href="https://arxiv.org/abs/2601.21998" rel="nofollow">LingBot-VA</a>, <a href="https://arxiv.org/abs/2603.16666" rel="nofollow">Fast-WAM</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p><strong>Visual plans and motion interfaces.</strong> UniPi expresses tasks through visual futures and infers actions with inverse dynamics. Im2Flow2Act passes object motion trajectories to a learned control policy, while Dream2Flow recovers 3D object flow from generated video and optimizes robot actions. These interfaces expose the plan, while requiring a mapping from visual objectives to robot motion, grasping, and contact.</p>
+<p><strong>Predictive features and action policies.</strong> VPP extracts predictive visual features from intermediate layers of a video model. RynnWorld-4D transfers dynamics learned through RGB, depth, and flow modeling to a policy. Without full video decoding, the action model must still recover object changes, spatial relationships, and interaction information from these features.</p>
+<p><strong>Joint world and action generation.</strong> WorldVLA shares a backbone between action and world-prediction modes. UWM supports policy, forward-dynamics, and inverse-dynamics tasks by changing which modalities are conditioned on or generated. DreamZero uses joint video-action flow matching and updates its generation context with real observations during execution. Joint training can share dynamics information, while the deployment procedure depends on the model.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/assets-figures-dreamzero.png"><img loading="lazy" decoding="async" src="../assets/assets-figures-dreamzero.png" alt="DreamZero: joint video-action training and feedback from real observations" style="max-width: 100%;"></a></p>
+<p><em>Figure: <a href="https://arxiv.org/abs/2602.15922" rel="nofollow">DreamZero</a>. Future video and actions are trained jointly; real observations update the context during execution.</em></p>
+<h3 id="24-prediction-during-training-and-deployment">2.4 Prediction during training and deployment<a class="anchor" href="#24-prediction-during-training-and-deployment" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Work</th>
+<th>Role of future information during training</th>
+<th>Information used at deployment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/abs/2506.21539" rel="nofollow">WorldVLA</a></td>
+<td>Shares a backbone for action generation and world prediction</td>
+<td>Direct action generation in action mode</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2603.16666" rel="nofollow">Fast-WAM</a></td>
+<td>Joint future and action learning with restricted information access for the action branch</td>
+<td>Current-frame world features and the action branch; the future branch is removed</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2606.15768" rel="nofollow">LaWAM</a></td>
+<td>Learns latent actions and future-feature prediction</td>
+<td>Current features and predicted latent subgoals</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2602.15922" rel="nofollow">DreamZero</a></td>
+<td>Joint video-action generation</td>
+<td>Joint prediction and continually updated real observations</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2601.16163" rel="nofollow">Cosmos Policy</a></td>
+<td>Encodes actions, states, and values into video latent sequences</td>
+<td>Conditional generation for control or planning</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Future supervision can improve action representations during training, while future generation adds computation at deployment. Fast-WAM constrains information access through its attention structure so that the future branch can be removed at inference. LaWAM retains compact future features, and DreamZero generates video and actions jointly. These choices explore different trade-offs between predictive information and inference cost.</p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/02-world-action-models.md">World Action Models: methods and architectures</a></p>
+<p><a id="problems"></a></p>
+<h2 id="3-research-problems-and-representative-methods">3. Research problems and representative methods<a class="anchor" href="#3-research-problems-and-representative-methods" aria-label="链接到本节">#</a></h2>
+<p>Long interactions require a model to preserve past changes, predict the consequences of specific actions, and provide task-relevant information to a policy. Memory, physical dynamics, and action representations jointly affect the reliability of world models for decision-making.</p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Research problem</th>
+<th>Typical difficulty</th>
+<th>Main approaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long-term state consistency</td>
+<td>Scenes change on revisits, occluded objects disappear, or task stages are forgotten</td>
+<td>Spatial memory, history compression, and object-centric states</td>
+</tr>
+<tr>
+<td>Action and physical correctness</td>
+<td>Predictions ignore actions, trajectories deform, or contact relationships become inconsistent</td>
+<td>Fine-grained action alignment, structural supervision, and post-training</td>
+</tr>
+<tr>
+<td>Representations for action</td>
+<td>Plausible predictions leave the policy without critical geometry or focused on irrelevant backgrounds</td>
+<td>Latent subgoals and action-relevant feature alignment</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<h3 id="31-long-term-state-consistency">3.1 Long-term state consistency<a class="anchor" href="#31-long-term-state-consistency" aria-label="链接到本节">#</a></h3>
+<p><strong>Spatial and episodic memory.</strong> <a href="https://arxiv.org/abs/2506.05284" rel="nofollow">Video World Models with Long-term Spatial Memory</a> stores geometry and historical reference frames online to provide spatial and visual context when revisiting a region. Recent observations describe current changes, while long-term memory preserves information beyond a limited video context.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/assets-figures-spatial-memory.jpg"><img loading="lazy" decoding="async" src="../assets/assets-figures-spatial-memory.jpg" alt="Spatial Memory: geometry, historical reference frames, and recent context" style="max-width: 100%;"></a></p>
+<p><em>Figure: <a href="https://arxiv.org/abs/2506.05284" rel="nofollow">Video World Models with Long-term Spatial Memory</a>. Spatial memory and historical retrieval support long-term prediction.</em></p>
+<p><strong>Compressed history and streaming generation.</strong> <a href="https://arxiv.org/abs/2512.04040" rel="nofollow">RELIC</a> compresses history into latent tokens and incorporates action and camera-pose information for causal streaming generation. <a href="https://arxiv.org/abs/2604.16484" rel="nofollow">DexWorldModel</a> combines semantic states, TTT Memory, and asynchronous inference to reduce history-dependent storage and sequential computation.</p>
+<p><strong>Object states and multi-stage planning.</strong> <a href="https://arxiv.org/abs/2606.08775" rel="nofollow">WorldDP</a> learns dynamics over object-centric states, plans subgoals at a high level, and executes them with a low-level Diffusion Policy. Multi-stage planning relies on correct object states; longer interactions also require persistent object identity, state under occlusion, and completed-task information.</p>
+<p>Spatial memory preserves layouts, compression limits history costs, and object representations support planning. Dynamic environments still require deciding when stored states become stale and how contact, movement, and task progress should update memory.</p>
+<h3 id="32-action-and-physical-correctness">3.2 Action and physical correctness<a class="anchor" href="#32-action-and-physical-correctness" aria-label="链接到本节">#</a></h3>
+<p><strong>Fine-grained action conditioning.</strong> <a href="https://arxiv.org/abs/2510.10125" rel="nofollow">Ctrl-World</a> combines per-frame action conditioning, multi-view prediction, and history retrieval to support robot interaction and policy evaluation. Temporal alignment between actions and predicted frames determines whether the model can distinguish operations with different directions, magnitudes, and ordering.</p>
+<p><strong>Structural supervision.</strong> <a href="https://arxiv.org/abs/2606.28128" rel="nofollow">PhysisForcing</a> constrains local motion through point trajectories and supervises interaction structure through entity relationships, focusing training on object motion and interactions.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/assets-figures-physisforcing.png"><img loading="lazy" decoding="async" src="../assets/assets-figures-physisforcing.png" alt="PhysisForcing: point-trajectory supervision and entity-relation alignment" style="max-width: 100%;"></a></p>
+<p><em>Figure: <a href="https://arxiv.org/abs/2606.28128" rel="nofollow">PhysisForcing</a>. Local trajectories and entity relationships constrain motion and interaction structure.</em></p>
+<p><strong>Post-training.</strong> <a href="https://arxiv.org/abs/2603.17808" rel="nofollow">EVA</a> decodes video into actions with an inverse dynamics model and constructs rewards from velocity, acceleration, embodiment limits, and related constraints. <a href="https://arxiv.org/abs/2603.23376" rel="nofollow">ABot-PhysWorld</a> evaluates physical plausibility and action consistency separately for preference optimization. Both feed control constraints or physical evaluations back into generation, with results depending on their action decoders, evaluators, and training coverage.</p>
+<p>Geometric continuity, contact relationships, and action executability impose different constraints. Changing actions, reversing trajectories, or introducing failed operations tests whether the model predicts the consequences of those interventions.</p>
+<h3 id="33-representations-for-action">3.3 Representations for action<a class="anchor" href="#33-representations-for-action" aria-label="链接到本节">#</a></h3>
+<p><strong>Compact future subgoals.</strong> <a href="https://arxiv.org/abs/2606.15768" rel="nofollow">LaWAM</a> learns latent actions and future prediction in visual feature space, allowing the action module to read current features and predicted subgoals. Reducing appearance reconstruction must still preserve the geometry and dynamics needed for precise manipulation.</p>
+<p><strong>Aligning world features with action decoding.</strong> <a href="https://arxiv.org/abs/2606.12217" rel="nofollow">AGRA</a> studies the connection between video-generation features and action heads. It uses spatial-semantic information from a visual teacher to align intermediate world-model features and improve representations of action-relevant regions.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/assets-figures-agra.png"><img loading="lazy" decoding="async" src="../assets/assets-figures-agra.png" alt="AGRA: alignment between world features and action representations" style="max-width: 100%;"></a></p>
+<p><em>Figure: <a href="https://arxiv.org/abs/2606.12217" rel="nofollow">Making Foresight Actionable</a>. A visual teacher guides spatial-semantic features in the world model for action decoding.</em></p>
+<p>Prediction for action must retain information that distinguishes the consequences of different operations. The value of object positions, motion directions, and contact states depends on a task's precision, generalization, and latency requirements.</p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/03-problem-taxonomy.md">Research problems, method details, and experimental analysis</a></p>
+<p><a id="evaluation"></a></p>
+<h2 id="4-benchmarks-and-experimental-results">4. Benchmarks and experimental results<a class="anchor" href="#4-benchmarks-and-experimental-results" aria-label="链接到本节">#</a></h2>
+<h3 id="41-what-is-evaluated">4.1 What is evaluated?<a class="anchor" href="#41-what-is-evaluated" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Capability</th>
+<th>Benchmark or task</th>
+<th>Evaluation focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visual quality and control utility</td>
+<td><a href="https://arxiv.org/abs/2410.18072" rel="nofollow">WorldSimBench</a></td>
+<td>Perceptual quality and the usefulness of world prediction for decisions</td>
+</tr>
+<tr>
+<td>Physical prediction</td>
+<td><a href="https://arxiv.org/abs/2501.09038" rel="nofollow">Physics-IQ</a></td>
+<td>Correct future evolution in specified physical scenarios</td>
+</tr>
+<tr>
+<td>Embodied video generation</td>
+<td><a href="https://arxiv.org/abs/2505.09694" rel="nofollow">EWMBench</a></td>
+<td>Scene, motion, and semantic quality</td>
+</tr>
+<tr>
+<td>Video understanding and reasoning</td>
+<td><a href="https://arxiv.org/abs/2406.08407" rel="nofollow">MMWorld</a></td>
+<td>Multidisciplinary video question answering and reasoning</td>
+</tr>
+<tr>
+<td>Robot manipulation</td>
+<td>LIBERO, RoboTwin, RoboCasa, and real-robot tasks</td>
+<td>Task success, generalization across scenes, and execution stability</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Prediction quality, task success, and runtime efficiency measure different capabilities. Long-term prediction requires tracking state drift; action-conditioned models must respond to changes in control; policies need to demonstrate the benefit of prediction across complete tasks.</p>
+<h3 id="42-representative-experiments">4.2 Representative experiments<a class="anchor" href="#42-representative-experiments" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Work</th>
+<th>Experimental setting</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/html/2606.08775v1" rel="nofollow">WorldDP</a></td>
+<td>Cube-Triple; success requires completing manipulation of all three cubes</td>
+<td>30% success, compared with 12% for HECRL*</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2603.17808v1" rel="nofollow">EVA</a></td>
+<td>Five real-robot tasks each for Seen and OOD, 20 trials per task; before and after adding RL</td>
+<td>Seen: 52% → 64%; OOD: 42% → 60%</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2606.12217v1" rel="nofollow">AGRA</a></td>
+<td>RoboCasa GR1, 10% training data, Unseen Combinations</td>
+<td>WAM: 59.57%; AGRA-ActionCondPass: 66.28%</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2512.04040v1" rel="nofollow">RELIC</a></td>
+<td>14B model, 4 × H100</td>
+<td>Video generation throughput of 16 FPS</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Video throughput, action-chunk prediction latency, and robot control frequency correspond to different parts of a system. For example, <a href="https://arxiv.org/html/2606.15768v2" rel="nofollow">LaWAM</a> reports 187 ms per action chunk on an A100 with BF16 and 10 action-denoising steps, measuring model computation. Observation updates, action execution, and asynchronous scheduling also affect end-to-end response time.</p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/03-problem-taxonomy.md#evidence">Additional results and experimental settings</a></p>
+<p><a id="discussion"></a></p>
+<h2 id="5-open-questions">5. Open questions<a class="anchor" href="#5-open-questions" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><strong>How should persistent state interact with fast dynamics?</strong> Object identity and spatial layouts need long-term retention, while contact and motion require rapid updates. Can hierarchical states improve both revisit consistency and precise control?</li>
+<li><strong>What should memory store and retrieve?</strong> Critical contacts, object movements, and task-stage transitions carry different information. How should tasks, locations, and candidate actions guide memory writes, retrieval, and correction?</li>
+<li><strong>How does physical prediction translate into control?</strong> Do improvements in trajectories, relationships, and action constraints consistently improve task success? How should failure trajectories and out-of-distribution actions enter training and evaluation?</li>
+<li><strong>Which prediction targets justify their computation?</strong> RGB, latent features, geometry, and touch serve different tasks. Under a fixed budget, how should computation be divided between future supervision during training, subgoal prediction at deployment, and multi-step imagination?</li>
+</ul>
+<p><a id="resources"></a></p>
+<h2 id="6-papers-and-learning-resources">6. Papers and learning resources<a class="anchor" href="#6-papers-and-learning-resources" aria-label="链接到本节">#</a></h2>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Topic</th>
+<th>Papers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>World model foundations</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#foundations">Foundational research</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#surveys">Surveys</a></td>
+</tr>
+<tr>
+<td>Prediction and action generation</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-visual-planning">Visual planning</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-geometry-motion">Geometry and motion</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-representation">Predictive representations</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-joint">Joint modeling</a></td>
+</tr>
+<tr>
+<td>Decisions and deployment</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-feedback">Value and feedback</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-tactile">Touch and contact</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-efficiency">Efficient inference</a></td>
+</tr>
+<tr>
+<td>Research problems and evaluation</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#problem-memory">State and memory</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#problem-physics">Actions and physics</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#benchmarks">Benchmarks</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p><a href="https://world-model-tutorial.github.io/" rel="nofollow">CVPR 2025 Tutorial: From Video Generation to World Model</a></p>
+</article>
+<div class="endsrc src col"><div class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><p>This article is kept in sync with the GitHub repository <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model"><b>ZJU-OmniAI/Awesome-World-Model</b></a>. Stars are welcome, and so are issues and pull requests that add papers or fix errors.</p><span class="btns"><a class="btn solid" href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/README.md">View on GitHub</a></span></div></div>
+<link rel="stylesheet" href="../../vendor/katex-0.16.11/katex.min.css"><script defer src="../../vendor/katex-0.16.11/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){if(!window.katex)return;document.querySelectorAll(".md .math").forEach(function(el){var d=el.classList.contains("math-display"),t=el.textContent.trim();t=d?t.replace(/^\$\$|\$\$$/g,""):t.replace(/^\$`?|`?\$$/g,"");try{katex.render(t,el,{displayMode:d,throwOnError:false,strict:false})}catch(e){}})});</script>
+<script defer src="../../vendor/mermaid-11.4.1/mermaid.min.js"></script><script>addEventListener("DOMContentLoaded",function(){if(!window.mermaid)return;var dk=matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",fontFamily:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',themeVariables:dk?{background:"#111D31",primaryColor:"#16294A",primaryBorderColor:"#69C0FF",primaryTextColor:"#EAF2FF",lineColor:"#8398B6",secondaryColor:"#14223A",tertiaryColor:"#111D31",edgeLabelBackground:"#111D31",clusterBkg:"#14223A",clusterBorder:"#24395C"}:{background:"#FFFFFF",primaryColor:"#E6F0FD",primaryBorderColor:"#0B6BE0",primaryTextColor:"#0B2447",lineColor:"#6A819F",secondaryColor:"#EEF4FC",tertiaryColor:"#FFFFFF",edgeLabelBackground:"#FFFFFF",clusterBkg:"#F2F6FC",clusterBorder:"#DCE6F3"}});mermaid.run({querySelector:".md pre.mermaid"})});</script>
+<!-- omni-blog:foot (added by tools/build_blog.py) -->
+<section class="omni-foot"><div class="omni-foot-in"><div>Published on the <a href="../../">ZJU-OmniAI Blog</a> · 2026.04.04 · By OmniAI Team</div><div class="omni-cite">When sharing or citing, please link to https://zju-omniai.github.io/blog/awesome-world-model/en/</div><div class="omni-pn"><a href="../../closed-loop-vla/en/"><small>← Newer</small>Closed-Loop VLA Agents</a></div><div class="omni-nav"><a href="../../">← Back to the blog</a><a href="https://github.com/ZJU-OmniAI">GitHub</a><a href="../../feed.xml">RSS</a></div></div></section>
+<!-- /omni-blog:foot -->
+</body>
+</html>
