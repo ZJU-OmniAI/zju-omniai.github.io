@@ -11,7 +11,7 @@ blog/posts.json opts in with
 
     "source": {"repo": "ZJU-OmniAI/Awesome-Closed-Loop-VLA", "file": "README_zh.md", "en": "README.md"}
 
-("en", optional, is the English version linked from the post; "ref" defaults to
+("en", optional, is the English version of the same text; "ref" defaults to
 the default branch). For each such post this script
 
 1. renders the file with GitHub's own Markdown renderer (the same HTML as on
@@ -20,8 +20,10 @@ the default branch). For each such post this script
    to 1600 px), so the post loads from github.io only, which also works in
    mainland China where raw.githubusercontent.com often does not;
 3. points other relative links (docs, PDF, LICENSE ...) to the file on GitHub;
-4. writes blog/<slug>/index.html with the blog's article layout, math rendered
-   by KaTeX and diagrams by Mermaid, both served from blog/vendor/;
+4. writes blog/<slug>/index.html (and, with "en", blog/<slug>/en/index.html,
+   with a 中文 / English switch on both) in the blog's article layout, math
+   rendered by KaTeX and diagrams by Mermaid, both served from blog/vendor/.
+   The English page uses title_en, subtitle_en and summary_en from posts.json;
 5. runs tools/build_blog.py, which adds the lab bar and footer and rebuilds
    the post list and RSS.
 
@@ -96,7 +98,7 @@ def strip_header(md: str) -> str:
         if not dropped_title and not out and s.startswith('# '):
             dropped_title = True
             continue
-        if i < 8 and re.search(r'\[English\]\([^)]*\)', s) and ('中文' in s or '|' in s):
+        if i < 8 and 'English' in s and ('中文' in s or 'Chinese' in s) and '|' in s:
             continue
         if not out and not s:
             continue
@@ -153,7 +155,7 @@ class Assets:
             json.loads(self.manifest_path.read_text()) if self.manifest_path.exists() else {})
         self.used: set[str] = set()
 
-    def local(self, path: str) -> str | None:
+    def local(self, path: str, prefix: str = '') -> str | None:
         """Relative URL of the local copy of repository file `path`, or None if it is not in the repository."""
         sha = self.tree.get(path)
         if sha is None:
@@ -161,7 +163,7 @@ class Assets:
         known = self.manifest.get(path)
         if known and known['sha'] == sha and (self.dir / known['name']).exists():
             self.used.add(known['name'])
-            return 'assets/' + urllib.parse.quote(known['name'])
+            return prefix + 'assets/' + urllib.parse.quote(known['name'])
         data = _request(RAW + f'{self.repo}/{self.ref}/' + urllib.parse.quote(path))
         name = path.replace('/', '-')
         ext = posixpath.splitext(name)[1].lower()
@@ -185,7 +187,7 @@ class Assets:
         (self.dir / name).write_bytes(data)
         self.manifest[path] = {'sha': sha, 'name': name}
         self.used.add(name)
-        return 'assets/' + urllib.parse.quote(name)
+        return prefix + 'assets/' + urllib.parse.quote(name)
 
     def finish(self) -> None:
         self.manifest = {p: v for p, v in self.manifest.items() if v['name'] in self.used}
@@ -197,7 +199,7 @@ class Assets:
         self.manifest_path.write_text(json.dumps(self.manifest, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
 
 
-def rewrite_links(doc: str, repo: str, ref: str, file: str, assets: Assets) -> str:
+def rewrite_links(doc: str, repo: str, ref: str, file: str, assets: Assets, prefix: str = '') -> str:
     base = posixpath.dirname(file)
 
     def fix(m: re.Match[str]) -> str:
@@ -208,7 +210,7 @@ def rewrite_links(doc: str, repo: str, ref: str, file: str, assets: Assets) -> s
         path_part, sep, rest = (url[:cut.start()], cut.group(0), url[cut.end():]) if cut else (url, '', '')
         path =posixpath.normpath(posixpath.join(base, urllib.parse.unquote(path_part))).lstrip('/')
         if posixpath.splitext(path)[1].lower() in IMAGE_EXT and not sep:
-            loc = assets.local(path)
+            loc = assets.local(path, prefix)
             if loc:
                 return f'{attr}="{html.escape(loc, quote=True)}"'
         kind = 'tree' if path_part.endswith('/') else 'blob'
@@ -245,7 +247,12 @@ body{margin:0;background:var(--bg);color:var(--body);font:16.5px/1.85 var(--sans
 .col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 header.ph{background:var(--surface);border-bottom:1px solid var(--line);padding:56px 0 36px}
-.kicker{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg);font-size:13px;font-weight:600}
+.lang a,.lang span{padding:2px 12px;border-radius:999px;color:var(--muted)}
+.lang span{background:var(--ink);color:var(--surface)}
+.lang a:hover{color:var(--brand);text-decoration:none}
 header.ph h1{margin:0;color:var(--ink);font-family:var(--serif);font-size:clamp(30px,4.6vw,46px);line-height:1.18;letter-spacing:-.01em;text-wrap:balance}
 header.ph .sub{margin:14px 0 0;color:var(--ink);font-size:clamp(17px,2.2vw,20px);line-height:1.6}
 header.ph .meta{margin:16px 0 0;color:var(--muted);font-size:14px}
@@ -310,17 +317,17 @@ GITHUB_MARK = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0
                '3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>')
 
 
-def scripts(doc: str) -> str:
+def scripts(doc: str, vendor: str = '../vendor/') -> str:
     out = []
     if 'class="math' in doc:
-        out.append(f'<link rel="stylesheet" href="../vendor/{KATEX}/katex.min.css">'
-                   f'<script defer src="../vendor/{KATEX}/katex.min.js"></script>'
+        out.append(f'<link rel="stylesheet" href="{vendor}{KATEX}/katex.min.css">'
+                   f'<script defer src="{vendor}{KATEX}/katex.min.js"></script>'
                    '<script>addEventListener("DOMContentLoaded",function(){if(!window.katex)return;'
                    'document.querySelectorAll(".md .math").forEach(function(el){var d=el.classList.contains("math-display"),'
                    't=el.textContent.trim();t=d?t.replace(/^\\$\\$|\\$\\$$/g,""):t.replace(/^\\$`?|`?\\$$/g,"");'
                    'try{katex.render(t,el,{displayMode:d,throwOnError:false,strict:false})}catch(e){}})});</script>')
     if 'class="mermaid"' in doc:
-        out.append(f'<script defer src="../vendor/{MERMAID}/mermaid.min.js"></script>'
+        out.append(f'<script defer src="{vendor}{MERMAID}/mermaid.min.js"></script>'
                    '<script>addEventListener("DOMContentLoaded",function(){if(!window.mermaid)return;'
                    'var dk=matchMedia("(prefers-color-scheme: dark)").matches;'
                    'mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",'
@@ -333,34 +340,48 @@ def scripts(doc: str) -> str:
     return '\n'.join(out)
 
 
-def page(p: Post, body: str, repo: str, src: dict[str, str], updated: str) -> str:
+PAGE_TEXT = {
+    'zh': {'first': '首发', 'updated': '最近更新', 'by': '作者：', 'view': '在 GitHub 上查看',
+           'synced': '本文同步自 GitHub 仓库 {repo}，随仓库内容更新。欢迎 Star，也欢迎提 Issue 或 Pull Request 补充论文与纠错。'},
+    'en': {'first': 'First published', 'updated': 'Last updated', 'by': 'By ', 'view': 'View on GitHub',
+           'synced': 'This article is kept in sync with the GitHub repository {repo}. Stars are welcome, and so are issues and pull requests that add papers or fix errors.'},
+}
+
+
+def page(p: Post, body: str, repo: str, src: dict[str, str], updated: str, lang: str = 'zh', bilingual: bool = False) -> str:
     e = build_blog.esc
-    first = build_blog.dotted(p['date'])
-    meta = [f'首发 {first}']
+    T = PAGE_TEXT[lang]
+    meta = [f'{T["first"]} {build_blog.dotted(p["date"])}']
     if updated and updated != p['date']:
-        meta.append(f'最近更新 {build_blog.dotted(updated)}')
-    meta.append(f'作者：{build_blog.authors_of(p)}')
+        meta.append(f'{T["updated"]} {build_blog.dotted(updated)}')
+    meta.append(f'{T["by"]}{build_blog.authors_of(p, lang)}')
     repo_url = f'https://github.com/{repo}'
-    btns = [f'<a class="btn solid" href="{e(repo_url)}">在 GitHub 上查看</a>']
-    if src.get('en'):
-        btns.append(f'<a class="btn" href="{e(repo_url)}/blob/{e(src["ref"])}/{e(src["en"])}">English version</a>')
-    box = (f'<div class="box">{GITHUB_MARK}<p>本文同步自 GitHub 仓库 <a href="{e(repo_url)}"><b>{e(repo)}</b></a>，'
-           '随仓库内容更新。欢迎 Star，也欢迎提 Issue 或 Pull Request 补充论文与纠错。</p>'
-           f'<span class="btns">{"".join(btns)}</span></div>')
+    file = src['en'] if lang == 'en' else src['file']
+    box = (f'<div class="box">{GITHUB_MARK}<p>'
+           + T['synced'].format(repo=f'<a href="{e(repo_url)}"><b>{e(repo)}</b></a>')
+           + f'</p><span class="btns"><a class="btn solid" href="{e(repo_url)}/blob/{e(src["ref"])}/{e(file)}">{T["view"]}</a></span></div>')
+    switch = ''
+    if bilingual:
+        switch = ('<nav class="lang" aria-label="语言 / Language">'
+                  + ('<span aria-current="page">中文</span><a href="en/" hreflang="en" lang="en">English</a>' if lang == 'zh' else
+                     '<a href="../" hreflang="zh-CN" lang="zh-CN">中文</a><span aria-current="page">English</span>')
+                  + '</nav>')
+    title, sub = build_blog.field(p, 'title', lang), build_blog.field(p, 'subtitle', lang)
+    vendor = '../../vendor/' if lang == 'en' else '../vendor/'
     return f"""<!doctype html>
-<html lang="zh-CN">
+<html lang="{'en' if lang == 'en' else 'zh-CN'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{e(p['title'])}</title>
-<meta name="generator" content="tools/sync_github_posts.py from {e(repo)}/{e(src['file'])}">
+<title>{e(title)}</title>
+<meta name="generator" content="tools/sync_github_posts.py from {e(repo)}/{e(file)}">
 <style>{PAGE_CSS.strip()}</style>
 </head>
 <body>
 <header class="ph"><div class="col">
-<p class="kicker">{e(p['type'])}</p>
-<h1>{e(p['title'])}</h1>
-{f'<p class="sub">{e(p["subtitle"])}</p>' if p.get('subtitle') else ''}
+<div class="top"><p class="kicker">{e(build_blog.type_of(p, lang))}</p>{switch}</div>
+<h1>{e(title)}</h1>
+{f'<p class="sub">{e(sub)}</p>' if sub else ''}
 <p class="meta">{' · '.join(e(m) for m in meta)}</p>
 </div></header>
 <div class="src col">{box}</div>
@@ -368,7 +389,7 @@ def page(p: Post, body: str, repo: str, src: dict[str, str], updated: str) -> st
 {body}
 </article>
 <div class="endsrc src col">{box}</div>
-{scripts(body)}
+{scripts(body, vendor)}
 </body>
 </html>
 """
@@ -386,20 +407,24 @@ def sync(p: Post) -> None:
             if t['type'] == 'blob'}
     if file not in tree:
         raise SystemExit(f'{repo} has no {file} on {ref}')
-    md = _request(RAW + f'{repo}/{ref}/{urllib.parse.quote(file)}').decode('utf-8')
-    commits = api(f'repos/{repo}/commits?sha={urllib.parse.quote(ref)}&path={urllib.parse.quote(file)}&per_page=1')
-    updated = commits[0]['commit']['committer']['date'][:10] if commits else ''
-    doc = render_markdown(strip_header(md), repo)
     assets = Assets(p, repo, ref, tree)
-    doc = convert_mermaid(doc)
-    doc = convert_math(doc)
-    doc = rewrite_links(doc, repo, ref, file, assets)
-    doc = add_heading_ids(tidy(doc))
+    langs = [('zh', file, '')] + ([('en', src['en'], '../')] if src.get('en') else [])
+    for lang, f, prefix in langs:
+        if f not in tree:
+            raise SystemExit(f'{repo} has no {f} on {ref}')
+        md = _request(RAW + f'{repo}/{ref}/{urllib.parse.quote(f)}').decode('utf-8')
+        commits = api(f'repos/{repo}/commits?sha={urllib.parse.quote(ref)}&path={urllib.parse.quote(f)}&per_page=1')
+        updated = commits[0]['commit']['committer']['date'][:10] if commits else ''
+        doc = render_markdown(strip_header(md), repo)
+        doc = convert_mermaid(doc)
+        doc = convert_math(doc)
+        doc = rewrite_links(doc, repo, ref, f, assets, prefix)
+        doc = add_heading_ids(tidy(doc))
+        out = BLOG / p['slug'] / ('en' if lang == 'en' else '') / 'index.html'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(page(p, doc.strip(), repo, src, updated, lang, len(langs) > 1), encoding='utf-8')
+        print(f'synced {p["slug"]} [{lang}] <- {repo}/{f} ({ref}, updated {updated})', file=sys.stderr)
     assets.finish()
-    out = BLOG / p['slug'] / 'index.html'
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(p, doc.strip(), repo, src, updated), encoding='utf-8')
-    print(f'synced {p["slug"]} <- {repo}/{file} ({ref}, updated {updated}, {len(assets.used)} images)', file=sys.stderr)
 
 
 def main() -> None:

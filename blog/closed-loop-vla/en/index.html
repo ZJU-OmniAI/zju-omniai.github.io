@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Closed-Loop VLA Agents</title><!-- omni-blog:head (added by tools/build_blog.py) -->
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://zju-omniai.github.io/blog/closed-loop-vla/en/">
+<link rel="alternate" type="application/rss+xml" title="ZJU-OmniAI Blog" href="../../feed.xml">
+<link rel="alternate" hreflang="zh-CN" href="https://zju-omniai.github.io/blog/closed-loop-vla/">
+<link rel="alternate" hreflang="en" href="https://zju-omniai.github.io/blog/closed-loop-vla/en/">
+<meta name="description" content="VLA models improve not only through larger models and more demonstrations, but as feedback, prediction, and learning enter the robot&#x27;s decision loop. This survey organizes representative work and open problems into three loops: execution, prediction, and learning.">
+<meta name="author" content="OmniAI Team">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZJU-OmniAI Blog">
+<meta property="og:title" content="Closed-Loop VLA Agents · From closed-loop execution to self-evolving robotic agents">
+<meta property="og:description" content="VLA models improve not only through larger models and more demonstrations, but as feedback, prediction, and learning enter the robot&#x27;s decision loop. This survey organizes representative work and open problems into three loops: execution, prediction, and learning.">
+<meta property="og:url" content="https://zju-omniai.github.io/blog/closed-loop-vla/en/">
+<meta property="article:published_time" content="2026-07-23">
+<meta property="og:image" content="https://zju-omniai.github.io/blog/covers/closed-loop-vla.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0}
+.omni-bar{background:#0B2447;color:#EAF2FF;font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;position:relative;z-index:20}
+.omni-bar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px))}
+.omni-bar a{color:inherit;text-decoration:none}
+.omni-bar .omni-brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.01em;margin-right:auto}
+.omni-bar .omni-brand em{font-style:normal;font-weight:500;color:#9FC3F0;padding-left:8px;border-left:1px solid #2C4A78}
+.omni-bar .omni-logo{width:22px;height:22px;flex:none}
+.omni-bar .omni-links{display:flex;gap:16px;color:#B7C7DD}
+.omni-bar .omni-links a:hover{color:#FFFFFF}
+@media (max-width:520px){.omni-bar .omni-links .omni-hide{display:none}}
+.omni-foot{margin:56px 0 0;padding:28px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));background:#F2F6FC;border-top:1px solid #DCE6F3;color:#38526F;font:14px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif}
+.omni-foot-in{max-width:740px;margin:0 auto;display:grid;gap:10px}
+.omni-foot a{color:#0B6BE0;text-decoration:none}.omni-foot a:hover{text-decoration:underline}
+.omni-foot .omni-cite{font-size:13px;color:#6A819F;word-break:break-all}
+.omni-foot .omni-pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.omni-foot .omni-pn a{display:block;padding:12px 14px;border:1px solid #DCE6F3;border-radius:10px;background:#FFFFFF;color:#0B2447}
+.omni-foot .omni-pn a:hover{border-color:#0B6BE0;text-decoration:none}
+.omni-foot .omni-pn small{display:block;color:#6A819F;font-size:12px}
+.omni-foot .omni-pn .omni-older{grid-column:2;text-align:right}
+.omni-foot .omni-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
+@media (prefers-color-scheme:dark){
+.omni-foot{background:#0B1322;border-top-color:#24395C;color:#B7C7DD}
+.omni-foot a{color:#69C0FF}.omni-foot .omni-cite,.omni-foot .omni-pn small{color:#8398B6}
+.omni-foot .omni-pn a{background:#111D31;border-color:#24395C;color:#EAF2FF}}</style>
+<!-- /omni-blog:head -->
+
+<meta name="generator" content="tools/sync_github_posts.py from ZJU-OmniAI/Awesome-Closed-Loop-VLA/README.md">
+<style>:root{--bg:#F8FBFF;--surface:#FFFFFF;--sunk:#EEF4FC;--line:#DCE6F3;--ink:#0B2447;--body:#2C4563;--muted:#6A819F;
+--brand:#0B6BE0;--brand-ink:#0549A0;--brand-soft:#E6F0FD;--code:#F2F6FC;
+--note:#0B6BE0;--tip:#1C8754;--important:#5B4CC4;--warning:#B5830C;--caution:#C0453B;
+--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+--serif:"Source Serif 4","Songti SC","STSong","Noto Serif SC",Georgia,serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1322;--surface:#111D31;--sunk:#14223A;--line:#24395C;
+--ink:#EAF2FF;--body:#C3D1E4;--muted:#8398B6;--brand:#69C0FF;--brand-ink:#A3E3FF;--brand-soft:#16294A;--code:#14223A;
+--note:#69C0FF;--tip:#41BE7E;--important:#9086F2;--warning:#E1AE48;--caution:#E8776D;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16.5px/1.85 var(--sans);-webkit-font-smoothing:antialiased}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+header.ph{background:var(--surface);border-bottom:1px solid var(--line);padding:56px 0 36px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg);font-size:13px;font-weight:600}
+.lang a,.lang span{padding:2px 12px;border-radius:999px;color:var(--muted)}
+.lang span{background:var(--ink);color:var(--surface)}
+.lang a:hover{color:var(--brand);text-decoration:none}
+header.ph h1{margin:0;color:var(--ink);font-family:var(--serif);font-size:clamp(30px,4.6vw,46px);line-height:1.18;letter-spacing:-.01em;text-wrap:balance}
+header.ph .sub{margin:14px 0 0;color:var(--ink);font-size:clamp(17px,2.2vw,20px);line-height:1.6}
+header.ph .meta{margin:16px 0 0;color:var(--muted);font-size:14px}
+.src{margin-top:28px}
+.src .box{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font-size:14.5px;line-height:1.7;color:var(--ink)}
+.src .box svg{flex:none;width:22px;height:22px;fill:currentColor}
+.src .box p{margin:0;flex:1 1 300px}
+.src .btns{display:flex;gap:8px;flex-wrap:wrap}
+.src .btn{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid var(--brand);color:var(--brand);font-weight:600;font-size:13.5px;white-space:nowrap}
+.src .btn.solid{background:var(--brand);color:var(--surface)}
+.src .btn:hover{text-decoration:none;filter:brightness(1.08)}
+article.md{padding-top:12px;padding-bottom:24px;overflow-wrap:break-word}
+.md h1,.md h2,.md h3,.md h4{color:var(--ink);line-height:1.4;scroll-margin-top:16px;position:relative}
+.md h1{font-size:26px;margin:56px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:var(--serif)}
+.md h2{font-size:22px;margin:44px 0 14px;font-family:var(--serif)}
+.md h1+h2{margin-top:24px}
+.md h3{font-size:18.5px;margin:32px 0 10px}
+.md h4{font-size:16.5px;margin:24px 0 8px}
+.md .anchor{margin-left:.4em;color:var(--muted);opacity:0;font-weight:400;text-decoration:none}
+.md h1:hover .anchor,.md h2:hover .anchor,.md h3:hover .anchor,.md h4:hover .anchor{opacity:1}
+.md p,.md ul,.md ol,.md blockquote,.md .table,.md pre,.md details,.md .markdown-alert{margin:0 0 16px}
+.md ul,.md ol{padding-left:1.6em}.md li+li{margin-top:4px}.md li>ul,.md li>ol{margin:4px 0 0}
+.md strong{color:var(--ink)}
+.md hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.md img{max-width:100%;height:auto;border-radius:8px}
+.md p>a>img:only-child,.md p>img:only-child{display:block;margin:8px auto;background:#fff;padding:6px;border:1px solid var(--line)}
+.md img[src*="shields.io"],.md img[src*="awesome.re"]{display:inline;background:none;padding:0;border:0;border-radius:0;margin:0}
+.md blockquote{padding:4px 0 4px 18px;border-left:3px solid var(--brand);color:var(--body)}
+.md blockquote p{margin:6px 0}
+.md code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.15em .4em;border-radius:5px}
+.md pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+.md pre code{background:none;padding:0;font-size:13.5px}
+.md pre.mermaid{background:var(--surface);text-align:center;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.md pre.mermaid[data-processed]{color:inherit}
+.md .table{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.md table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.65}
+.md th{background:var(--sunk);color:var(--ink);text-align:left;font-weight:700}
+.md th,.md td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.md td{min-width:96px}
+.md tr:last-child td{border-bottom:0}
+.md .math-display{display:block;overflow-x:auto;overflow-y:hidden;padding:6px 0;text-align:center}
+.md details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--surface)}
+.md summary{cursor:pointer;color:var(--ink);font-weight:600}
+.md .markdown-alert{padding:10px 16px;border-left:4px solid var(--note);background:var(--surface);border-radius:0 10px 10px 0}
+.md .markdown-alert-title{display:flex;align-items:center;gap:6px;font-weight:700;margin:0 0 4px;color:var(--note)}
+.md .markdown-alert-title svg{fill:currentColor}
+.md .markdown-alert-tip{border-color:var(--tip)}.md .markdown-alert-tip .markdown-alert-title{color:var(--tip)}
+.md .markdown-alert-important{border-color:var(--important)}.md .markdown-alert-important .markdown-alert-title{color:var(--important)}
+.md .markdown-alert-warning{border-color:var(--warning)}.md .markdown-alert-warning .markdown-alert-title{color:var(--warning)}
+.md .markdown-alert-caution{border-color:var(--caution)}.md .markdown-alert-caution .markdown-alert-title{color:var(--caution)}
+.md g-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.md .task-list-item{list-style:none}.md .task-list-item input{margin:0 .4em 0 -1.4em}
+.endsrc{margin-top:8px;margin-bottom:8px}
+@media (max-width:600px){body{font-size:16px}header.ph{padding:40px 0 28px}.md h1{font-size:23px}.md h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+</head>
+<body><!-- omni-blog:bar (added by tools/build_blog.py) -->
+<div class="omni-bar" role="navigation" aria-label="ZJU-OmniAI Blog"><div class="omni-bar-in"><a class="omni-brand" href="../../"><svg class="omni-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="omniLogoBar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B6BE0"/><stop offset="1" stop-color="#5CC0FA"/></linearGradient></defs><circle cx="16" cy="16" r="10.5" fill="none" stroke="url(#omniLogoBar)" stroke-width="3"/><circle cx="16" cy="5.5" r="3.6" fill="#0B8A9A"/><circle cx="26.5" cy="16" r="3.6" fill="#1E5FD0"/><circle cx="16" cy="26.5" r="3.6" fill="#1C8754"/><circle cx="5.5" cy="16" r="3.6" fill="#5B4CC4"/></svg><span>ZJU-OmniAI</span><em>Blog</em></a><span class="omni-links"><a href="../../">All posts</a><a class="omni-hide" href="https://github.com/ZJU-OmniAI">GitHub</a></span></div></div>
+<!-- /omni-blog:bar -->
+
+<header class="ph"><div class="col">
+<div class="top"><p class="kicker">Survey</p><nav class="lang" aria-label="语言 / Language"><a href="../" hreflang="zh-CN" lang="zh-CN">中文</a><span aria-current="page">English</span></nav></div>
+<h1>Closed-Loop VLA Agents</h1>
+<p class="sub">From closed-loop execution to self-evolving robotic agents</p>
+<p class="meta">First published 2026.07.23 · Last updated 2026.08.15 · By OmniAI Team</p>
+</div></header>
+<div class="src col"><div class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><p>This article is kept in sync with the GitHub repository <a href="https://github.com/ZJU-OmniAI/Awesome-Closed-Loop-VLA"><b>ZJU-OmniAI/Awesome-Closed-Loop-VLA</b></a>. Stars are welcome, and so are issues and pull requests that add papers or fix errors.</p><span class="btns"><a class="btn solid" href="https://github.com/ZJU-OmniAI/Awesome-Closed-Loop-VLA/blob/main/README.md">View on GitHub</a></span></div></div>
+<article class="md col">
+<blockquote>
+<p><strong>Survey</strong>: Closed-Loop Vision-Language-Action Agents: From Closed-loop Execution to Self-evolving Robotic Agents</p>
+<p><strong>Core Idea</strong>: The evolution of VLA capabilities comes not only from larger models and more demonstration data, but from feedback, prediction, and learning progressively entering the robot's decision-making loop.</p>
+</blockquote>
+<hr>
+<h2 id="table-of-contents">Table of Contents<a class="anchor" href="#table-of-contents" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><a href="#abstract">Abstract</a></li>
+<li><a href="#1-from-static-vla-to-closed-loop-robot-agents">1. From Static VLA to Closed-loop Robot Agents</a>
+<ul>
+<li><a href="#11-what-static-vla-can-and-cannot-do">1.1 What Static VLA Can and Cannot Do</a></li>
+<li><a href="#12-closed-loop-capability-is-not-calling-the-model-more-times">1.2 Closed-loop Capability Is Not "Calling the Model More Times"</a></li>
+</ul>
+</li>
+<li><a href="#2-the-three-loops-of-closed-loop-vla">2. The Three Loops of Closed-loop VLA</a></li>
+<li><a href="#3-execution-loop-from-action-generation-to-real-time-correction">3. Execution Loop: From Action Generation to Real-time Correction</a>
+<ul>
+<li><a href="#31-why-do-we-need-an-execution-loop">3.1 Why Do We Need an Execution Loop?</a></li>
+<li><a href="#32-candidate-selection-from-one-shot-generation-to-generate-verify-execute">3.2 Candidate Selection: From One-shot Generation to Generate-Verify-Execute</a></li>
+<li><a href="#33-execution-time-correction-from-pre-execution-selection-to-mid-execution-recovery">3.3 Execution-time Correction: From Pre-execution Selection to Mid-execution Recovery</a></li>
+<li><a href="#34-interim-conclusions-for-the-execution-loop">3.4 Interim Conclusions for the Execution Loop</a></li>
+</ul>
+</li>
+<li><a href="#4-prediction-loop-the-world-model-as-an-internal-simulator">4. Prediction Loop: The World Model as an Internal Simulator</a>
+<ul>
+<li><a href="#41-the-changing-role-of-the-world-model">4.1 The Changing Role of the World Model</a></li>
+<li><a href="#42-action-representation">4.2 Action Representation</a></li>
+<li><a href="#43-policy-in-the-loop-from-replaying-videos-to-simulating-decision-making">4.3 Policy-in-the-loop: From Replaying Videos to Simulating Decision-making</a></li>
+<li><a href="#44-interim-conclusions-for-the-prediction-loop">4.4 Interim Conclusions for the Prediction Loop</a></li>
+</ul>
+</li>
+<li><a href="#5-learning-loop-from-policy-adaptation-to-autonomous-evolution">5. Learning Loop: From Policy Adaptation to Autonomous Evolution</a>
+<ul>
+<li><a href="#51-policy-centric-learning-loop">5.1 Policy-centric Learning Loop</a></li>
+<li><a href="#52-world-models-enter-the-learning-loop">5.2 World Models Enter the Learning Loop</a></li>
+<li><a href="#53-world-vla-loop-policy-world-model-co-evolution">5.3 World-VLA-Loop: Policy-World Model Co-evolution</a></li>
+<li><a href="#54-beyond-world-vla-loop-experience-scale-and-simulation-reliability">5.4 Beyond World-VLA-Loop: Experience Scale and Simulation Reliability</a></li>
+<li><a href="#55-interim-conclusions-for-the-learning-loop">5.5 Interim Conclusions for the Learning Loop</a></li>
+</ul>
+</li>
+<li><a href="#6-a-unified-closed-loop-robot-intelligence-stack">6. A Unified Closed-loop Robot Intelligence Stack</a></li>
+<li><a href="#7-open-challenges">7. Open Challenges</a>
+<ul>
+<li><a href="#71-trustworthy-world-models">7.1 Trustworthy World Models</a></li>
+<li><a href="#72-failure-driven-learning">7.2 Failure-driven Learning</a></li>
+<li><a href="#73-policy-world-model-stability">7.3 Policy-World Model Stability</a></li>
+<li><a href="#74-multi-timescale-intelligence">7.4 Multi-timescale Intelligence</a></li>
+</ul>
+</li>
+<li><a href="#8-conclusion">8. Conclusion</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+<hr>
+<h2 id="abstract">Abstract<a class="anchor" href="#abstract" aria-label="链接到本节">#</a></h2>
+<p>Vision-Language-Action (VLA) models, which jointly model visual observations, language instructions, and robot actions, are driving robots from task-specific policies toward general foundation models. However, most current VLAs still rely primarily on offline imitation learning: the model is trained before deployment and generates actions based on the current observation at deployment time, but rarely turns real-time deviations, failed trajectories, and predictions of the future back into new decision-making capability. This forms a fundamental tension: <strong>VLAs' semantic and action priors keep growing stronger, yet the robot's ability to exploit feedback in the real environment remains limited.</strong></p>
+<p>This article proposes a unified perspective: VLAs are evolving from static action predictors into robotic agents capable of closed-loop execution, future simulation, and continual evolution. This evolution consists of three progressively stronger, mutually nested loops:</p>
+<ol>
+<li><strong>Execution Loop</strong>: during a single task execution, use real-time observations, action uncertainty, or deviation monitoring to alter actions that have not yet been executed.</li>
+<li><strong>Prediction Loop</strong>: before actions are physically executed, use an action-conditioned world model to generate candidate futures and evaluate the consequences of different policies or actions.</li>
+<li><strong>Learning Loop</strong>: across multiple rounds of interaction, convert environmental feedback, failure experience, and imagined rollouts into parameter updates for the policy, critic, and world model.</li>
+</ol>
+<p>These three correspond to three timescales of robotic intelligence: the Execution Loop asks "how do I correct the current action," the Prediction Loop asks "how do I anticipate before acting," and the Learning Loop asks "how do I get stronger after each round." From this perspective, the goal of a VLA is no longer simply to implement</p>
+<p><span class="math math-display">$$
+o_t,\ell \longmapsto a_t,
+$$</span></p>
+<p>but to build a perception-action-prediction-evaluation-learning system that can run continuously.</p>
+<pre class="mermaid">flowchart LR
+    A[Observation] --&gt; B[Reason]
+    B --&gt; C[Act]
+    C --&gt; D[Observe Consequence]
+    D --&gt; E[Predict and Evaluate]
+    E --&gt; F[Learn from Success and Failure]
+    F --&gt; G[Update Policy / Critic / World Model]
+    G --&gt; A
+</pre>
+
+<hr>
+<h1 id="1-from-static-vla-to-closed-loop-robot-agents">1. From Static VLA to Closed-loop Robot Agents<a class="anchor" href="#1-from-static-vla-to-closed-loop-robot-agents" aria-label="链接到本节">#</a></h1>
+<h2 id="11-what-static-vla-can-and-cannot-do">1.1 What Static VLA Can and Cannot Do<a class="anchor" href="#11-what-static-vla-can-and-cannot-do" aria-label="链接到本节">#</a></h2>
+<p>Current VLAs typically learn the conditional mapping between vision, language, and action via behavior cloning:</p>
+<p><span class="math math-display">$$
+a_t \sim \pi_\theta(a_t \mid o_t,\ell),
+$$</span></p>
+<p>where (o_t) denotes the current visual or multimodal observation, (\ell) the task instruction, and (a_t) a single-step action or action chunk. Large-scale demonstration data provides the policy with rich semantic priors, object manipulation patterns, and cross-task generalization, enabling the model to complete complex manipulation near the training distribution.</p>
+<p>However, from a closed-loop perspective, static VLAs implicitly make three strong assumptions:</p>
+<ul>
+<li>the current observation is sufficient to determine subsequent actions;</li>
+<li>the environment will not shift significantly during action execution;</li>
+<li>new experience generated during deployment does not need to further update the model.</li>
+</ul>
+<p>Real robots typically violate these assumptions. Gripper misalignment, object slippage, collisions, occlusion, and external disturbances can drive the robot into states not covered by the demonstration data. More importantly, a small error changes subsequent observations, gradually invalidating actions that were originally reasonable. Even if a static policy sees new images, it may continue executing action chunks generated from an old state; even if it experiences the same kind of failure repeatedly, it does not update itself automatically.</p>
+<p>Therefore, closed-loop VLA is not a simple replacement of behavior cloning, but a complement to its capability boundary. Imitation learning answers "where does the robot start," and the closed-loop system further answers:</p>
+<ul>
+<li><strong>Execution level</strong>: how to correct when the current action deviates?</li>
+<li><strong>Prediction level</strong>: can we compare different futures before execution?</li>
+<li><strong>Learning level</strong>: after a failure, are we stronger next time?</li>
+</ul>
+<pre class="mermaid">flowchart TB
+    S[Offline Demonstrations] --&gt; P[Pretrained VLA]
+    P --&gt; D[Deployment]
+    D --&gt; N[Novel States / Disturbances / Failures]
+    N --&gt; X{Is feedback used?}
+    X --&gt;|No| T[Static Capability]
+    X --&gt;|Yes| C[Closed-loop Adaptation and Learning]
+</pre>
+
+<h2 id="12-closed-loop-capability-is-not-calling-the-model-more-times">1.2 Closed-loop Capability Is Not "Calling the Model More Times"<a class="anchor" href="#12-closed-loop-capability-is-not-calling-the-model-more-times" aria-label="链接到本节">#</a></h2>
+<p>The key to a closed loop is not to increase the number of inference calls, but whether <strong>new information can change subsequent behavior</strong>. For example, sampling multiple candidate actions and reranking them with a verifier can improve pre-execution decision quality; but if a long action chunk is still executed in full once selected, the system's response to sudden disturbances remains limited. Conversely, a lightweight residual corrector, even with little computation, forms a more direct physical execution loop as long as it can continuously read the latest observations and modify the current action.</p>
+<p>Therefore, when analyzing closed-loop VLA, we need to distinguish:</p>
+<ul>
+<li>whether feedback comes from the real environment or an imagined world;</li>
+<li>whether feedback takes effect before execution, during execution, or across episodes;</li>
+<li>whether feedback only changes actions, or further changes the parameters of the policy, critic, or world model;</li>
+<li>whether the loop occurs at millisecond, second, or multi-round deployment scales.</li>
+</ul>
+<p>These distinctions form the basic boundaries of the three loops in this article.</p>
+<hr>
+<h1 id="2-the-three-loops-of-closed-loop-vla">2. The Three Loops of Closed-loop VLA<a class="anchor" href="#2-the-three-loops-of-closed-loop-vla" aria-label="链接到本节">#</a></h1>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Loop</th>
+<th>Core Question</th>
+<th>Main Feedback Source</th>
+<th>Typical Update Target</th>
+<th>Timescale</th>
+<th>Representative Capability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Execution Loop</strong></td>
+<td>What to do if the current action is wrong?</td>
+<td>Latest real observations, action uncertainty, deviation monitoring</td>
+<td>Current action, execution prefix, action queue</td>
+<td>Milliseconds to seconds</td>
+<td>Reactive correction</td>
+</tr>
+<tr>
+<td><strong>Prediction Loop</strong></td>
+<td>What might happen next?</td>
+<td>Future states generated by the world model, policy evaluation signals</td>
+<td>Candidate actions, plan or policy ranking</td>
+<td>Second-level planning cycle</td>
+<td>Predictive decision-making</td>
+</tr>
+<tr>
+<td><strong>Learning Loop</strong></td>
+<td>How to keep getting stronger across rounds of interaction?</td>
+<td>Environmental reward, critic, failure data, imagined rollouts</td>
+<td>Policy, critic, world model</td>
+<td>Multi-round training and deployment</td>
+<td>Capability evolution</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>The three loops are not mutually exclusive categories, but a structure of progressively stronger capabilities. The Execution Loop can operate without a world model; the Prediction Loop can be used only for evaluation without updating the policy; the Learning Loop further consolidates the real feedback and predicted consequences generated by the first two loops into parameter updates.</p>
+<pre class="mermaid">flowchart TB
+    ENV[Robot Environment]
+    EXE[Execution Loop&lt;br/&gt;Observe - Correct - Act]
+    PRE[Prediction Loop&lt;br/&gt;Imagine - Evaluate - Select]
+    LEA[Learning Loop&lt;br/&gt;Update Policy / Critic / World Model]
+
+    ENV &lt;--&gt; EXE
+    EXE --&gt; PRE
+    PRE --&gt; EXE
+    EXE --&gt; LEA
+    PRE --&gt; LEA
+    LEA --&gt; EXE
+    LEA --&gt; PRE
+</pre>
+
+<p>From a systems perspective:</p>
+<ul>
+<li>the Execution Loop ensures a single task does not fail immediately due to local deviations;</li>
+<li>the Prediction Loop broadens the decision-making horizon before real actions occur;</li>
+<li>the Learning Loop turns local feedback and imagined experience into long-term capability.</li>
+</ul>
+<hr>
+<h1 id="3-execution-loop-from-action-generation-to-real-time-correction">3. Execution Loop: From Action Generation to Real-time Correction<a class="anchor" href="#3-execution-loop-from-action-generation-to-real-time-correction" aria-label="链接到本节">#</a></h1>
+<h2 id="31-why-do-we-need-an-execution-loop">3.1 Why Do We Need an Execution Loop?<a class="anchor" href="#31-why-do-we-need-an-execution-loop" aria-label="链接到本节">#</a></h2>
+<p>Modern VLAs, to improve action coherence and inference throughput, typically generate an action chunk of length (H) at once:</p>
+<p><span class="math math-display">$$
+A_t = (a_t,a_{t+1},\ldots,a_{t+H-1})
+\sim \pi_\theta(\cdot \mid o_t,\ell).
+$$</span></p>
+<p>The system actually executes only the first (h) steps before re-invoking the policy. Here we need to distinguish <strong>generation length (H)</strong> from <strong>execution length (h)</strong>: the model may generate a long action sequence, but the system need not execute all of it. The key to closed-loop design is precisely to choose (h) dynamically, balancing efficiency and feedback frequency.</p>
+<p>The action chunk itself is not a flawed design. It mitigates the problems of slow large-model inference, single-step action jitter, and insufficient control frequency. But when (h&gt;1), subsequent actions (a_{t+k}) are generated mainly from the observation (o_t) at the start of the chunk, while the true state has already become (o_{t+k}). This forms an open-loop blind spot:</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-a2c2-fig1.png"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-a2c2-fig1.png" alt="Asynchronous action chunk execution and its stale-observation problem" style="max-width: 100%;"></a></p>
+<p><em>Original figure: Leave No Observation Behind: Real-time Correction for VLA Action Chunks, Figure 1 (<a href="https://arxiv.org/abs/2509.23224" rel="nofollow">arXiv</a>).</em></p>
+<p>In grasping, insertion, pushing, and deformable-object manipulation, this temporal misalignment is especially pronounced. A millimeter-level deviation in contact position may change the object pose, and the changed object pose in turn makes all subsequent actions stale. The Execution Loop therefore focuses on: <strong>how to let new feedback from the real environment change the current action without waiting for a full round of offline retraining.</strong></p>
+<h2 id="32-candidate-selection-from-one-shot-generation-to-generate-verify-execute">3.2 Candidate Selection: From One-shot Generation to Generate-Verify-Execute<a class="anchor" href="#32-candidate-selection-from-one-shot-generation-to-generate-verify-execute" aria-label="链接到本节">#</a></h2>
+<p>Candidate Selection is one of the earlier closed-loop routes. Its basic idea is not to require the policy to produce the correct answer in one shot, but to sample multiple candidates and then use an independent value, reward, or verifier to select the better action:</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-vgps-fig1.png"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-vgps-fig1.png" alt="V-GPS reranks candidate actions using a value function at deployment" style="max-width: 100%;"></a></p>
+<p><em>Original figure: Steering Your Generalists: Improving Robotic Foundation Models via Value Guidance, Figure 1 (<a href="https://arxiv.org/abs/2410.13816" rel="nofollow">arXiv</a>).</em></p>
+<p>This route brings an important structural change: <strong>action generation and action evaluation begin to decouple.</strong> The VLA is responsible for providing diverse candidates, while the evaluation module decides which candidates are more likely to achieve the language goal or obtain higher return.</p>
+<h3 id="v-gps-value-guided-policy-steering">V-GPS: Value-guided Policy Steering<a class="anchor" href="#v-gps-value-guided-policy-steering" aria-label="链接到本节">#</a></h3>
+<p>V-GPS [1] freezes the generalist policy, samples multiple candidate actions from the policy, and reranks them using a language-conditioned value function trained by offline RL. Its significance is not merely improving one specific policy, but showing that when the policy already has good action priors, its behavior can be reorganized at deployment time via an independent value function, without retraining the entire VLA.</p>
+<p>This method also reveals two hard constraints of candidate-selection methods:</p>
+<ol>
+<li><strong>Candidate coverage</strong>: the correct action must first appear in the candidate set;</li>
+<li><strong>Verifier calibration</strong>: the evaluation module must remain trustworthy on the current state and candidate distribution.</li>
+</ol>
+<p>If all candidates belong to the same error mode, no value function, however strong, can select a recovery action; if the value is overly optimistic on OOD states, the policy may be misled.</p>
+<h3 id="robomonkey-test-time-scaling-in-robot-policies">RoboMonkey: Test-time Scaling in Robot Policies<a class="anchor" href="#robomonkey-test-time-scaling-in-robot-policies" aria-label="链接到本节">#</a></h3>
+<p>RoboMonkey [2] further formulates this problem as test-time sampling and verification: increasing the number of samples, perturbing actions, and filtering candidates using a VLM verifier or voting policy. An important role of this work is to establish the research narrative that "deployment-time compute can be traded for policy performance."</p>
+<p>But test-time scaling does not mean more compute is better. When candidates are highly correlated, more sampling only repeats the same kind of action; the verifier's own errors may also be amplified by the candidate scale. Moreover, large-scale sampling and verification increase latency, making it hard for high-frequency robot control to benefit directly.</p>
+<h3 id="fm-steer-hierarchical-slow-evaluation-and-fast-control">FM-Steer: Hierarchical Slow Evaluation and Fast Control<a class="anchor" href="#fm-steer-hierarchical-slow-evaluation-and-fast-control" aria-label="链接到本节">#</a></h3>
+<p>FM-Steer [3] further separates low-frequency value evaluation from high-frequency action generation: a slower verifier selects higher-value directions among intermediate generation states, while a lightweight flow denoiser completes action refinement at a higher frequency. This design reflects an important trend of the Execution Loop: <strong>closed-loop systems need multiple timescales, rather than running every module at the same frequency.</strong></p>
+<p>Candidate Selection solves the "which to pick before execution" problem, but still cannot guarantee that the action remains correct during execution. Once a candidate is chosen, if the environment is disturbed, the system may still continue executing the stale chunk. Research therefore moves further toward within-chunk correction.</p>
+<h2 id="33-execution-time-correction-from-pre-execution-selection-to-mid-execution-recovery">3.3 Execution-time Correction: From Pre-execution Selection to Mid-execution Recovery<a class="anchor" href="#33-execution-time-correction-from-pre-execution-selection-to-mid-execution-recovery" aria-label="链接到本节">#</a></h2>
+<p>The key distinction of Execution-time Correction is that the system continuously reads the latest real observations and changes behavior while the current action chunk has not yet finished.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-vla-corrector-fig3.jpg"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-vla-corrector-fig3.jpg" alt="VLA-Corrector's monitoring, interruption, and guided replanning framework" style="max-width: 100%;"></a></p>
+<p><em>Original figure: VLA-Corrector: Lightweight Detect-and-Correct Inference for Adaptive Action Horizon, Figure 3 (<a href="https://arxiv.org/abs/2607.01804" rel="nofollow">arXiv</a>).</em></p>
+<h3 id="rtc-resolving-inference-latency-and-chunk-continuity">RTC: Resolving Inference Latency and Chunk Continuity<a class="anchor" href="#rtc-resolving-inference-latency-and-chunk-continuity" aria-label="链接到本节">#</a></h3>
+<p>Real-Time Chunking (RTC) [4] focuses on the temporal misalignment between action chunk generation and execution. When the model infers synchronously, the robot may pause while waiting for new actions; naive asynchronous inference avoids pauses but makes new chunks based on already-stale states. RTC generates the next chunk while executing the current one, freezes the action prefix that is guaranteed to be executed, and maintains continuity between old and new chunks via flow/diffusion inpainting.</p>
+<p>RTC's contribution is turning VLA inference and control into an asynchronous pipeline, significantly improving latency robustness and cross-chunk continuity. But what it closes is mainly the <strong>scheduling-and-continuity loop</strong>, not explicitly judging whether the current action is semantically wrong. In other words, RTC can smoothly execute an already-stale plan, so it still needs to be combined with deviation monitoring or task-progress evaluation.</p>
+<h3 id="dream-chunk-online-switching-between-candidate-action-chunks">DREAM-Chunk: Online Switching Between Candidate Action Chunks<a class="anchor" href="#dream-chunk-online-switching-between-candidate-action-chunks" aria-label="链接到本节">#</a></h3>
+<p>DREAM-Chunk [5] generates multiple candidate action chunks at once and uses a lightweight latent world model to predict state evolution for each candidate. During execution, the system encodes real observations into the latent space and selects the candidate trajectory that best matches the current real state. This lets the robot switch within a chunk instead of waiting for the entire action chunk to finish.</p>
+<p>Its advantage is not needing to rerun the full VLA at every step, suitable for fast reactions in contact tasks. Its limitation likewise comes from candidate coverage: the system can only switch among existing candidates; if there is no recovery path among the candidates, latent matching cannot produce new actions.</p>
+<h3 id="a2c2-step-wise-residual-correction">A2C2: Step-wise Residual Correction<a class="anchor" href="#a2c2-step-wise-residual-correction" aria-label="链接到本节">#</a></h3>
+<p>A2C2 [6] reads the latest observation, the base VLA action, and policy features at every control step, and outputs a time-dependent residual correction:</p>
+<p><span class="math math-display">$$
+a_t^{exec}=a_t^{base}+\Delta a_t.
+$$</span></p>
+<p>This method has low computational overhead and can directly form a high-frequency physical feedback loop. Compared with chunk switching, it can continuously fine-tune the end-effector trajectory; but the capability of residual correction is usually confined to a local region. When the task requires changing goals, backing off, or re-grasping, local correction is insufficient for policy-level recovery.</p>
+<h3 id="vla-corrector-detect-interrupt-and-regenerate">VLA-Corrector: Detect, Interrupt, and Regenerate<a class="anchor" href="#vla-corrector-detect-interrupt-and-regenerate" aria-label="链接到本节">#</a></h3>
+<p>VLA-Corrector [7] pushes execution-time closed loops to event-triggered detect-and-correct. The system continuously compares expected and real visual latent evolutions; when the deviation persistently exceeds a threshold, it discards the remaining stale actions and generates new corrective actions via guided replanning.</p>
+<p>This method is closer to full recovery than step-wise residuals, because it allows interrupting the original plan and regenerating actions. However, the deviation-detection threshold, replanning overhead, and the action prior of the frozen policy still limit its stability.</p>
+<h2 id="34-interim-conclusions-for-the-execution-loop">3.4 Interim Conclusions for the Execution Loop<a class="anchor" href="#34-interim-conclusions-for-the-execution-loop" aria-label="链接到本节">#</a></h2>
+<p>The Execution Loop turns the VLA from a one-shot action generator into a reactive controller. Internally, it forms two complementary levels:</p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Route</th>
+<th>Intervention Time</th>
+<th>Typical Operations</th>
+<th>Advantage</th>
+<th>Main Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Candidate Selection</td>
+<td>Pre-execution</td>
+<td>Rerank, value guidance, verification</td>
+<td>Easy to reuse a frozen VLA</td>
+<td>Limited by candidate coverage</td>
+</tr>
+<tr>
+<td>Execution-time Correction</td>
+<td>Mid-execution</td>
+<td>Switch, residual, interrupt, replan</td>
+<td>Can respond to real deviations</td>
+<td>Demanding real-time and stability requirements</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>This stage solves "how to do the current task as well as possible," but does not automatically answer two deeper questions: how can the system compare long-term consequences before execution, and can a single failure change the next round of the model. These drive the emergence of the Prediction Loop and the Learning Loop, respectively.</p>
+<hr>
+<h1 id="4-prediction-loop-the-world-model-as-an-internal-simulator">4. Prediction Loop: The World Model as an Internal Simulator<a class="anchor" href="#4-prediction-loop-the-world-model-as-an-internal-simulator" aria-label="链接到本节">#</a></h1>
+<h2 id="41-the-changing-role-of-the-world-model">4.1 The Changing Role of the World Model<a class="anchor" href="#41-the-changing-role-of-the-world-model" aria-label="链接到本节">#</a></h2>
+<p>Early visual world models mainly learned action-conditioned video prediction, i.e., generating subsequent frames from the current image and action. Such models are usually evaluated by visual similarity, but what matters for robot decision-making is not whether the video "looks real," but whether the causal relation between actions and outcomes is preserved.</p>
+<p>Therefore, the role of robotic world models is going through three stages:</p>
+<pre class="mermaid">flowchart LR
+    V[Video Prediction&lt;br/&gt;Generate plausible future frames]
+    A[Action-conditioned Simulation&lt;br/&gt;Preserve action consequences]
+    P[Policy-in-the-loop Simulator&lt;br/&gt;Support repeated policy decisions]
+
+    V --&gt; A --&gt; P
+</pre>
+
+<p>Within the Prediction Loop, the world model needs to answer:</p>
+<ul>
+<li>do different actions produce distinguishable futures?</li>
+<li>are wrong actions wrongly "repaired" into successes?</li>
+<li>do long-horizon rollouts preserve object identity, contact states, and multi-view consistency?</li>
+<li>does the generated environment preserve the relative ranking of different policies in the real environment?</li>
+</ul>
+<p>Accordingly, evaluation metrics shift from single-step visual metrics such as FID and LPIPS toward action fidelity, outcome consistency, the real-vs-generated success-rate gap, and policy-ranking correlation.</p>
+<h2 id="42-action-representation">4.2 Action Representation<a class="anchor" href="#42-action-representation" aria-label="链接到本节">#</a></h2>
+<p>Action representation is the interface in the world model from policy intent to physical consequence. If the action conditioning cannot accurately express direction, pose, gripper state, and execution frequency, the model may rely on language and scene priors to automatically generate "common success outcomes." Current methods mainly form three kinds of representation.</p>
+<h3 id="policy-latent">Policy Latent<a class="anchor" href="#policy-latent" aria-label="链接到本节">#</a></h3>
+<p>WorldEval [8] uses the policy's internal latents to represent action intent, without requiring different policies to explicitly share the same Cartesian action space. This design has low engineering cost and suits fast screening across multiple checkpoints or policies on the same platform.</p>
+<p>But policy latents lack direct interpretability. Two actions with different physical consequences may be too close in the latent, and changing the policy architecture changes the conditional distribution. It is therefore better suited to relative ranking than as a unified physical interface across embodiments and for fine contact.</p>
+<h3 id="explicit-geometric-action">Explicit Geometric Action<a class="anchor" href="#explicit-geometric-action" aria-label="链接到本节">#</a></h3>
+<p>PiL-World, OSCAR, and GigaWorld-1 [12]-[14] explicitly project actions into trajectories, pose maps, 2D skeletons, or ray maps, aligning the action conditioning with video pixels and temporal frames. Their core advantage is action grounding: the model can directly see where the arm should be at every moment.</p>
+<p>Explicit representations improve action interpretability and facilitate stress tests such as trajectory inversion, single-axis perturbation, and action shuffling. But they depend on camera calibration, robot kinematics, and view visibility. For mobile manipulation, dexterous hands, and deformable bodies, a unified geometric interface is still hard to design.</p>
+<h3 id="discrete-action-token">Discrete Action Token<a class="anchor" href="#discrete-action-token" aria-label="链接到本节">#</a></h3>
+<p>dWorldEval [11] discretizes vision, language, and continuous actions all into tokens and hands them to a unified generative model. Its advantages are a consistent multimodal interface, easy parallel decoding, and the ability to output progress tokens simultaneously.</p>
+<p>The risk comes from quantization: if two actions with different contact consequences are encoded into the same token, the downstream model cannot recover that difference. The reliability of discrete representations therefore depends not only on the generative model but also on whether the tokenizer preserves decision-relevant information.</p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Action Representation</th>
+<th>Representative Methods</th>
+<th>Advantage</th>
+<th>Key Risk</th>
+<th>Suitable Scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Policy latent</td>
+<td>WorldEval</td>
+<td>Low modification cost, suits multi-checkpoint</td>
+<td>Opaque, drifts with policy architecture</td>
+<td>Same-platform policy screening</td>
+</tr>
+<tr>
+<td>Continuous pose / trajectory</td>
+<td>Ctrl-World</td>
+<td>Direct numerical actions, clear temporal alignment</td>
+<td>Control-frequency and coordinate-frame differences</td>
+<td>Standardized control interfaces</td>
+</tr>
+<tr>
+<td>Skeleton / pose map / ray map</td>
+<td>OSCAR, PiL-World, GigaWorld-1</td>
+<td>Spatially interpretable, strong action fidelity</td>
+<td>Calibration and kinematics dependence</td>
+<td>Multi-view and cross-embodiment evaluation</td>
+</tr>
+<tr>
+<td>Discrete action token</td>
+<td>dWorldEval</td>
+<td>Unified vision-language-action</td>
+<td>Quantization error and sequence length</td>
+<td>Large-scale automated evaluation</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<h2 id="43-policy-in-the-loop-from-replaying-videos-to-simulating-decision-making">4.3 Policy-in-the-loop: From Replaying Videos to Simulating Decision-making<a class="anchor" href="#43-policy-in-the-loop-from-replaying-videos-to-simulating-decision-making" aria-label="链接到本节">#</a></h2>
+<p>Open-loop world models fix the whole action sequence and only check whether the model replays reasonable consequences. This setting conveniently isolates action-following errors but cannot reflect the closed-loop coupling in deployment: a real VLA regenerates actions from each new observation.</p>
+<p>Policy-in-the-loop feeds generated observations back to the policy, making the policy and world model run alternately:</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-ctrl-world-fig1.png"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-ctrl-world-fig1.png" alt="Ctrl-World's policy-in-the-loop rollout, policy evaluation, and policy improvement" style="max-width: 100%;"></a></p>
+<p><em>Original figure: Ctrl-World: A Controllable Generative World Model for Robot Manipulation, Figure 1 (<a href="https://arxiv.org/abs/2510.10125" rel="nofollow">arXiv</a>).</em></p>
+<p>WorldGym, Ctrl-World, and PiL-World [9], [10], [13] each advance closed-loop policy evaluation. PiL-World particularly emphasizes temporal alignment between action chunks and generated frames: after the world model generates the next segment of observations, not only the visual input must be updated, but also the proprioception that the policy depends on must be synchronized. Otherwise the visual world has moved forward while the robot's internal state remains in the previous round, and policy ranking becomes meaningless.</p>
+<p>Policy-in-the-loop is closer to real deployment but also amplifies model errors. A slight drift in object position at one step may induce the policy to output different actions, and the new actions push the world model further out of its training distribution. Therefore, high closed-loop correlation must be used together with open-loop action replay, intermediate-state inspection, and real-robot anchors.</p>
+<h2 id="44-interim-conclusions-for-the-prediction-loop">4.4 Interim Conclusions for the Prediction Loop<a class="anchor" href="#44-interim-conclusions-for-the-prediction-loop" aria-label="链接到本节">#</a></h2>
+<p>The Prediction Loop moves robots from "act and then observe" to "imagine before acting." But the value of the world model is not determined by raw video quality, but by whether it preserves the decision-relevant causal structure:</p>
+<ul>
+<li>when the action changes, does the future outcome change correctly;</li>
+<li>are failed actions still predicted to fail;</li>
+<li>is the long-horizon state stable;</li>
+<li>is the policy ranking consistent with the real environment.</li>
+</ul>
+<p>This also explains why the Prediction Loop naturally leads to the Learning Loop: once the world model is used to generate training data or reward, its bias is no longer just an evaluation error but directly affects policy updates.</p>
+<hr>
+<h1 id="5-learning-loop-from-policy-adaptation-to-autonomous-evolution">5. Learning Loop: From Policy Adaptation to Autonomous Evolution<a class="anchor" href="#5-learning-loop-from-policy-adaptation-to-autonomous-evolution" aria-label="链接到本节">#</a></h1>
+<h2 id="51-policy-centric-learning-loop">5.1 Policy-centric Learning Loop<a class="anchor" href="#51-policy-centric-learning-loop" aria-label="链接到本节">#</a></h2>
+<p>The Execution Loop and Prediction Loop mainly change current decisions but do not necessarily change model parameters. The Learning Loop goes further and asks: how do new states and failures produced during deployment enter the next round of training?</p>
+<p>The earliest Learning Loop is policy-centric:</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-vla-rl-fig2.jpg"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-vla-rl-fig2.jpg" alt="VLA-RL's policy, value model, process reward model, and parallel-environment training pipeline" style="max-width: 100%;"></a></p>
+<p><em>Original figure: VLA-RL: Towards Masterful and General Robotic Manipulation with Scalable Reinforcement Learning, Figure 2 (<a href="https://arxiv.org/abs/2505.18719" rel="nofollow">arXiv</a>).</em></p>
+<h3 id="vla-rl-reconnecting-vla-with-environmental-feedback">VLA-RL: Reconnecting VLA with Environmental Feedback<a class="anchor" href="#vla-rl-reconnecting-vla-with-environmental-feedback" aria-label="链接到本节">#</a></h3>
+<p>VLA-RL [16] attempts to address the fundamental limitation of static behavior cloning: even when a VLA encounters failures during deployment, it does not adjust its parameters automatically. This method combines an autoregressive VLA with trajectory-level PPO, updating the policy via environmental feedback and value estimation over full trajectories.</p>
+<p>Robot tasks usually provide only terminal binary rewards, making it hard to judge whether intermediate actions advance the task. VLA-RL therefore introduces a Robotic Process Reward Model (RPRM), which automatically extracts stage milestones from success trajectories and provides process rewards for intermediate actions. The training feedback can be summarized as:</p>
+<p><span class="math math-display">$$
+r_t = r_t^{env} + r_t^{RPRM}.
+$$</span></p>
+<p>The key contribution of VLA-RL is not PPO itself, but establishing the policy-centric Learning Loop of "robot executes - gets feedback - updates the VLA." Its limitation is also clear: environment rollouts, parallel simulation, or real-robot resets are costly, and the quality of the process reward directly determines the direction of policy updates.</p>
+<h3 id="vlac-from-sparse-outcomes-to-a-general-visual-critic">VLAC: From Sparse Outcomes to a General Visual Critic<a class="anchor" href="#vlac-from-sparse-outcomes-to-a-general-visual-critic" aria-label="链接到本节">#</a></h3>
+<p>VLA-RL shows that the policy can keep learning, but feedback is still the bottleneck. VLAC [17] models task evaluation as relative progress between visual states before and after:</p>
+<p><span class="math math-display">$$
+(\Delta p_t,d_t)=C_\psi(o_t,o_{t+1},\ell),
+$$</span></p>
+<p>where (\Delta p_t) denotes progress, stagnation, or regression, and (d_t) denotes whether the task is completed. Compared with hand-crafting rewards per task, VLAC directly uses the language goal and visual changes to produce critic feedback, which is better suited to multi-task real-robot learning.</p>
+<p>Its contribution is strengthening the Evaluation step of the Learning Loop: failures, intermediate progress, and local regressions can all become update signals. But a learned critic is not the real environment itself. If the critic has systematic bias on certain visual patterns, policy optimization may actively amplify that bias.</p>
+<h2 id="52-world-models-enter-the-learning-loop">5.2 World Models Enter the Learning Loop<a class="anchor" href="#52-world-models-enter-the-learning-loop" aria-label="链接到本节">#</a></h2>
+<h3 id="dreamerv3-a-methodological-bridge">DreamerV3: A Methodological Bridge<a class="anchor" href="#dreamerv3-a-methodological-bridge" aria-label="链接到本节">#</a></h3>
+<p>DreamerV3 [15] is not a VLA paper, but it provides the foundational paradigm for world models entering RL. The system learns latent dynamics, reward, and continuation from real experience, and then trains the actor and critic in latent imagination:</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-dreamerv3-fig3a.jpg"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-dreamerv3-fig3a.jpg" alt="DreamerV3's world-model learning pipeline" style="max-width: 100%;"></a></p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-dreamerv3-fig3b.jpg"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-dreamerv3-fig3b.jpg" alt="DreamerV3's actor-critic imagination learning pipeline" style="max-width: 100%;"></a></p>
+<p><em>Original figure: Mastering Diverse Domains through World Models, Figure 3(a)-(b) (<a href="https://arxiv.org/abs/2301.04104" rel="nofollow">arXiv</a>).</em></p>
+<p>DreamerV3 shows: the real environment is mainly responsible for providing grounding, while most of the policy's updates can happen in the imagined world. Transferring this idea to VLA makes the problem harder, because robotic world models must handle high-dimensional video, action chunks, language conditioning, and contact physics. More dangerously, RL does not passively suffer model errors but actively searches for loopholes that obtain high predicted returns.</p>
+<h2 id="53-world-vla-loop-policy-world-model-co-evolution">5.3 World-VLA-Loop: Policy-World Model Co-evolution<a class="anchor" href="#53-world-vla-loop-policy-world-model-co-evolution" aria-label="链接到本节">#</a></h2>
+<p>World-VLA-Loop [18] is the key turning point in our Learning Loop storyline. It not only uses the world model to help the policy learn, but also lets data produced by the new policy update the world model in return.</p>
+<h3 id="core-challenge-policies-systematically-amplify-model-errors">Core Challenge: Policies Systematically Amplify Model Errors<a class="anchor" href="#core-challenge-policies-systematically-amplify-model-errors" aria-label="链接到本节">#</a></h3>
+<p>Suppose the world model wrongly predicts that a pushing action deviating from the goal will still succeed. In ordinary video prediction this is just one hallucination; in RL, the policy will discover that this action obtains high reward and keep increasing its probability. What the policy eventually learns is "fooling the simulator," not completing the real task.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-world-vla-loop-fig2.jpg"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-world-vla-loop-fig2.jpg" alt="A world model wrongly simulates a tiny action error as a successful outcome" style="max-width: 100%;"></a></p>
+<p><em>Original figure: World-VLA-Loop: Closed-Loop Learning of Video World Model and VLA Policy, Figure 2 (<a href="https://arxiv.org/abs/2602.06508" rel="nofollow">arXiv</a>).</em></p>
+<p>Therefore, the world model's action-outcome consistency and reward calibration are not bonus metrics but the precondition for policy optimization to transfer to the real environment.</p>
+<h3 id="sans-learning-capability-boundaries-from-near-success">SANS: Learning Capability Boundaries from Near-success<a class="anchor" href="#sans-learning-capability-boundaries-from-near-success" aria-label="链接到本节">#</a></h3>
+<p>World-VLA-Loop constructs SANS (Successful and Near-Success) data. Compared with obvious failures, near-success trajectories usually fail only by tiny deviations in final position, pushing direction, or action timing. They share most of the scene and action structure with success trajectories and therefore characterize the success boundary more directly.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-world-vla-loop-fig3.png"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-world-vla-loop-fig3.png" alt="The closed loop formed by SANS data, world-model training, GRPO, and real deployment in World-VLA-Loop" style="max-width: 100%;"></a></p>
+<p><em>Original figure: World-VLA-Loop: Closed-Loop Learning of Video World Model and VLA Policy, Figure 3 (<a href="https://arxiv.org/abs/2602.06508" rel="nofollow">arXiv</a>).</em></p>
+<p>The core of SANS is not "adding more failures," but adding <strong>hard negatives</strong>. These samples force the world model to learn which tiny action differences truly determine task success, reducing the model's reliance on task text and scene priors to auto-complete successful outcomes.</p>
+<h3 id="joint-video-reward-prediction">Joint Video-Reward Prediction<a class="anchor" href="#joint-video-reward-prediction" aria-label="链接到本节">#</a></h3>
+<p>World-VLA-Loop lets the world model predict future video and step-wise reward jointly:</p>
+<p><span class="math math-display">$$
+
+(\hat{o}_{t+1:t+H},\hat{r}_{t:t+H})
+
+\sim
+
+M_\phi(o_t,a_{t:t+H-1}).
+
+$$</span></p>
+<p>The reward head is built on the shared latent of video diffusion, so that visual outcomes and optimization signals are jointly supervised. The goal is to avoid the disconnect of "the video shows failure while the reward claims success," improving action-outcome and video-reward alignment.</p>
+<h3 id="world-model-based-grpo">World-model-based GRPO<a class="anchor" href="#world-model-based-grpo" aria-label="链接到本节">#</a></h3>
+<p>The trained world model is used as a virtual environment. The VLA proposes actions on generated states, the world model produces the next observation and reward, and GRPO compares the relative returns of multiple imagined trajectories and updates the policy.</p>
+<pre class="mermaid">flowchart LR
+    O[Initial Observation] --&gt; P[VLA Policy]
+    P --&gt; A[Action Chunks]
+    A --&gt; W[Video World Model]
+    W --&gt; T[Imagined Trajectories + Rewards]
+    T --&gt; G[GRPO]
+    G --&gt; P
+</pre>
+
+<h3 id="the-real-closed-loop-new-policy-data-recalibrates-the-world-model">The Real Closed Loop: New Policy Data Recalibrates the World Model<a class="anchor" href="#the-real-closed-loop-new-policy-data-recalibrates-the-world-model" aria-label="链接到本节">#</a></h3>
+<p>A single round of imagined RL still cannot guarantee long-term reliability, because the updated policy will visit new action distributions. World-VLA-Loop deploys the policy back into the target environment, collects its new success, failure, and near-success trajectories, and uses them to update the next version of the world model:</p>
+<pre class="mermaid">flowchart LR
+    D0[SANS Dataset k] --&gt; W0[World Model k]
+    W0 --&gt; R[GRPO Policy Optimization]
+    R --&gt; P1[Policy k+1]
+    P1 --&gt; E[Real / Physical Rollout]
+    E --&gt; N[New Success, Failure and Near-success]
+    N --&gt; D1[SANS Dataset k+1]
+    D1 --&gt; W1[World Model k+1]
+    W1 --&gt; R
+</pre>
+
+<p>This forms:</p>
+<p><span class="math math-display">$$
+
+M_k \rightarrow \pi_{k+1}
+
+\rightarrow \mathcal{D}^{real}_{k+1}
+
+\rightarrow M_{k+1}.
+
+$$</span></p>
+<p>The core contribution of World-VLA-Loop is not "using a world model," but making the world model a learning object that is continuously corrected by new policy data within the Learning Loop. The system upgrades from one-way "model helps policy" to two-way policy-world-model co-evolution.</p>
+<h2 id="54-beyond-world-vla-loop-experience-scale-and-simulation-reliability">5.4 Beyond World-VLA-Loop: Experience Scale and Simulation Reliability<a class="anchor" href="#54-beyond-world-vla-loop-experience-scale-and-simulation-reliability" aria-label="链接到本节">#</a></h2>
+<p>World-VLA-Loop establishes the two-way update relation but leaves two complementary questions:</p>
+<ol>
+<li>Can limited real data be scaled into enough effective experience?</li>
+<li>Once imagined rollouts are plentiful, how do we ensure they are reliable?</li>
+</ol>
+<h3 id="vlaw-experience-scaling">VLAW: Experience Scaling<a class="anchor" href="#vlaw-experience-scaling" aria-label="链接到本节">#</a></h3>
+<p>VLAW [19] focuses on experience scale. The current policy first collects a small amount of success/failure rollouts on the real robot, used to calibrate the action-conditioned world model and the vision-language reward model; then the policy interacts with the world model in a closed loop to generate large amounts of synthetic trajectories, the reward model filters high-confidence success trajectories, and the VLA is updated with real and synthetic observation-action pairs.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-vlaw-fig3.png"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-vlaw-fig3.png" alt="VLAW's real rollouts, world-model calibration, synthetic data generation, and policy update pipeline" style="max-width: 100%;"></a></p>
+<p><em>Original figure: VLAW: Iterative Co-Improvement of Vision-Language-Action Policy and World Model, Figure 3 (<a href="https://arxiv.org/abs/2602.12063" rel="nofollow">arXiv</a>).</em></p>
+<p>Note that VLAW's actual policy update is closer to weighted flow-matching supervised training on the filtered successful data, rather than standard PPO or GRPO. Its advantage is stable training and the ability to scale successful experience; its risk is that false positives from the world model or reward model are replicated at scale.</p>
+<h3 id="wovr-simulation-reliability">WoVR: Simulation Reliability<a class="anchor" href="#wovr-simulation-reliability" aria-label="链接到本节">#</a></h3>
+<p>WoVR [20] focuses on the reliability of imagined RL. Its core judgment: we cannot assume the world model is perfect; a more realistic goal is to control how its errors enter policy optimization.</p>
+<p>WoVR handles the problem at three levels:</p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Level</th>
+<th>Mechanism</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simulator</td>
+<td>Action-condition injection, first-frame anchoring, context augmentation</td>
+<td>Reduce visual drift and action run-away</td>
+</tr>
+<tr>
+<td>Interaction</td>
+<td>Keyframe-Initialized Rollouts (KIR)</td>
+<td>Shorten the effective prediction depth</td>
+</tr>
+<tr>
+<td>Alignment</td>
+<td>PACE</td>
+<td>Calibrate the world model at low frequency with new policy data</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>KIR does not generate complete long trajectories from the task's initial state; instead it skips the early prefix and starts imagined rollouts from real keyframes near crucial operations or failures:</p>
+<p><a target="_blank" rel="noopener noreferrer" href="../assets/closed_loop_vla_survey_assets-wovr-fig4.png"><img loading="lazy" decoding="async" src="../assets/closed_loop_vla_survey_assets-wovr-fig4.png" alt="WoVR's Keyframe-Initialized Rollouts" style="max-width: 100%;"></a></p>
+<p><em>Original figure: WoVR: World Models as Reliable Simulators for Post-Training VLA Policies with RL, Figure 4 (<a href="https://arxiv.org/abs/2602.13977" rel="nofollow">arXiv</a>).</em></p>
+<p>This both reduces error accumulation and lets GRPO focus on the local actions that truly determine task success. PACE updates the world model with a small amount of real rollouts from the evolved policy, making the simulator re-cover the current policy distribution.</p>
+<h3 id="differences-among-the-three-co-evolution-methods">Differences Among the Three Co-evolution Methods<a class="anchor" href="#differences-among-the-three-co-evolution-methods" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Method</th>
+<th>Core Focus</th>
+<th>World Model Role</th>
+<th>Policy Update</th>
+<th>Model Update Signal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>World-VLA-Loop</td>
+<td>Action-outcome and reward alignment</td>
+<td>RL simulator with reward</td>
+<td>GRPO</td>
+<td>Failures / near-success of the new policy</td>
+</tr>
+<tr>
+<td>VLAW</td>
+<td>Synthetic experience scale</td>
+<td>Synthetic data generator</td>
+<td>Weighted flow matching</td>
+<td>Real policy rollouts each round</td>
+</tr>
+<tr>
+<td>WoVR</td>
+<td>Reliability of imagined RL</td>
+<td>Reliability-controlled RL simulator</td>
+<td>GRPO</td>
+<td>PACE low-frequency alignment data</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>The three strengthen <strong>alignment, scale, and reliability</strong> of the policy-world-model Learning Loop, respectively.</p>
+<h2 id="55-interim-conclusions-for-the-learning-loop">5.5 Interim Conclusions for the Learning Loop<a class="anchor" href="#55-interim-conclusions-for-the-learning-loop" aria-label="链接到本节">#</a></h2>
+<p>The technical evolution of the Learning Loop can be summarized as:</p>
+<pre class="mermaid">flowchart LR
+    B[Static Behavior Cloning]
+    R[VLA-RL&lt;br/&gt;Policy learns from reward]
+    C[VLAC&lt;br/&gt;More general critic feedback]
+    D[DreamerV3&lt;br/&gt;World Model supports RL]
+    W[World-VLA-Loop&lt;br/&gt;Policy-WM co-evolution]
+    V[VLAW&lt;br/&gt;Experience scaling]
+    O[WoVR&lt;br/&gt;Simulation reliability]
+
+    B --&gt; R --&gt; C --&gt; D --&gt; W
+    W --&gt; V
+    W --&gt; O
+</pre>
+
+<p>The research focus here shifts progressively:</p>
+<ul>
+<li>first, solving whether the policy can learn from feedback;</li>
+<li>then, whether the feedback is general enough;</li>
+<li>then, introducing the world model to enlarge the interaction space;</li>
+<li>finally, letting the policy, critic, and world model co-adapt to the continuously shifting data distribution.</li>
+</ul>
+<hr>
+<h1 id="6-a-unified-closed-loop-robot-intelligence-stack">6. A Unified Closed-loop Robot Intelligence Stack<a class="anchor" href="#6-a-unified-closed-loop-robot-intelligence-stack" aria-label="链接到本节">#</a></h1>
+<p>The three loops are not three independent modules, but one nested intelligence stack:</p>
+<pre class="mermaid">flowchart TB
+    AG[Autonomous Robot Agent]
+
+    subgraph L[Learning Loop - Across Episodes]
+        LP[Policy / Critic Update]
+        LM[World Model Recalibration]
+        MEM[Long-term Experience and Memory]
+        LP &lt;--&gt; LM
+        MEM --&gt; LP
+        MEM --&gt; LM
+    end
+
+    subgraph P[Prediction Loop - Before Action]
+        IM[Imagine Candidate Futures]
+        EV[Evaluate Outcome / Risk / Progress]
+        SE[Select or Refine Action]
+        IM --&gt; EV --&gt; SE
+    end
+
+    subgraph E[Execution Loop - During Action]
+        OB[Observe]
+        AC[Act]
+        MO[Monitor]
+        CO[Correct / Interrupt / Replan]
+        OB --&gt; AC --&gt; MO
+        MO --&gt;|Deviation| CO --&gt; AC
+        MO --&gt;|Normal| OB
+    end
+
+    ENV[Robot Environment]
+
+    AG --&gt; L
+    L --&gt; P
+    P --&gt; E
+    E &lt;--&gt; ENV
+    E --&gt; MEM
+    P --&gt; MEM
+</pre>
+
+<p>From the information-flow perspective:</p>
+<ul>
+<li>the <strong>Execution Loop</strong> produces real deviations, recovery processes, and safety feedback;</li>
+<li>the <strong>Prediction Loop</strong> produces candidate futures, risk judgments, and counterfactual experience;</li>
+<li>the <strong>Learning Loop</strong> consolidates this information into updates to the policy, critic, world model, and long-term memory.</li>
+</ul>
+<p>From the timescale perspective, a reasonable system may adopt:</p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Timescale</th>
+<th>Main Modules</th>
+<th>Typical Responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20-100 Hz</td>
+<td>Monitor / Residual Controller / Safety Filter</td>
+<td>High-frequency correction and safety control</td>
+</tr>
+<tr>
+<td>5-20 Hz</td>
+<td>VLA Action Chunk / Asynchronous Scheduler</td>
+<td>Action generation and queue maintenance</td>
+</tr>
+<tr>
+<td>1-5 Hz</td>
+<td>World Model / Value / VLM Verifier</td>
+<td>Low-frequency prediction, candidate evaluation, and replanning</td>
+</tr>
+<tr>
+<td>Across episodes</td>
+<td>RL / World Model Update / Memory</td>
+<td>Long-term capability accumulation</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Therefore, a truly autonomous closed-loop VLA is more likely a multi-module, multi-frequency system, rather than a single model taking on all functions at all scales.</p>
+<hr>
+<h1 id="7-open-challenges">7. Open Challenges<a class="anchor" href="#7-open-challenges" aria-label="链接到本节">#</a></h1>
+<h2 id="71-trustworthy-world-models">7.1 Trustworthy World Models<a class="anchor" href="#71-trustworthy-world-models" aria-label="链接到本节">#</a></h2>
+<p>Once the world model enters the decision-making and learning loops, "when can we trust imagined rollouts" becomes the first question. Existing systems usually control errors indirectly through reward thresholds, KIR, keyframes, or extra real data, but lack unified, calibratable uncertainty.</p>
+<p>Future systems need to judge simultaneously:</p>
+<ul>
+<li>whether the current action is outside the training support of the world model;</li>
+<li>at which step significant drift begins;</li>
+<li>whether to continue the rollout, terminate early, or request real-robot interaction;</li>
+<li>whether the imagined reward is consistent with the visual outcome.</li>
+</ul>
+<p>Evaluation of trustworthy world models also cannot rely only on video quality, but should report action sensitivity, success/failure calibration, policy-ranking preservation, and error growth with horizon.</p>
+<h2 id="72-failure-driven-learning">7.2 Failure-driven Learning<a class="anchor" href="#72-failure-driven-learning" aria-label="链接到本节">#</a></h2>
+<p>Failure is not a single binary label. Robot failures may come from perception errors, contact-pose deviations, action-timing errors, policy-planning errors, or world-model hallucinations. If all failures are only labeled 0, the system can hardly learn transferable recovery knowledge.</p>
+<p>More valuable directions include:</p>
+<ul>
+<li>actively collecting near-success and recoverable failures;</li>
+<li>decomposing failures into interpretable skill boundaries;</li>
+<li>using policy-model disagreement to select data;</li>
+<li>building cross-task failure memory and recovery primitives.</li>
+</ul>
+<p>SANS in World-VLA-Loop has already shown the importance of capability-boundary data, but there is still much room to move from task-specific near-success to cross-task failure concepts.</p>
+<h2 id="73-policy-world-model-stability">7.3 Policy-World Model Stability<a class="anchor" href="#73-policy-world-model-stability" aria-label="链接到本节">#</a></h2>
+<p>When the policy, critic, and world model change simultaneously, the system forms a triple non-stationarity:</p>
+<pre class="mermaid">flowchart LR
+    P[Policy Update] --&gt; D[State-Action Distribution Shift]
+    D --&gt; W[World Model Error Changes]
+    W --&gt; C[Critic / Reward Distribution Shift]
+    C --&gt; P
+</pre>
+
+<p>Updating too slowly causes mismatch between simulator and policy; updating too fast may overfit new data, forget old capabilities, or form positive-feedback loopholes. The future requires:</p>
+<ul>
+<li>versioning data and models;</li>
+<li>separating a fixed evaluator from adaptively trained models;</li>
+<li>conservative updates and rollback mechanisms;</li>
+<li>an imagined-to-real performance gate;</li>
+<li>replaying old data and cross-round calibration.</li>
+</ul>
+<h2 id="74-multi-timescale-intelligence">7.4 Multi-timescale Intelligence<a class="anchor" href="#74-multi-timescale-intelligence" aria-label="链接到本节">#</a></h2>
+<p>Different closed loops naturally run at different frequencies. World-model search and VLM evaluation may need second-level computation, while visual monitoring and safety control need tens of hertz. If all modules run synchronously, the system is either too high in latency or insufficient in evaluation capability.</p>
+<p>Future multi-timescale architectures should allocate computation dynamically according to state risk and uncertainty:</p>
+<ul>
+<li>execute longer action horizons in low-risk, stable phases;</li>
+<li>raise observation and correction frequencies in contact and highly uncertain phases;</li>
+<li>invoke heavy world models only when the task deviates or value disagreement is large;</li>
+<li>perform slower policy / model updates across episodes.</li>
+</ul>
+<p>This direction turns test-time scaling from "more compute" into "the right compute at the right time."</p>
+<hr>
+<h1 id="8-conclusion">8. Conclusion<a class="anchor" href="#8-conclusion" aria-label="链接到本节">#</a></h1>
+<p>The technical evolution of closed-loop VLA can be summarized as progressing from static action prediction to the three loops gradually entering the robot system:</p>
+<pre class="mermaid">flowchart LR
+    S[Static VLA&lt;br/&gt;Generate Actions]
+    R[Reactive VLA&lt;br/&gt;Execution Feedback]
+    P[Predictive VLA&lt;br/&gt;World Model Simulation]
+    E[Self-evolving Agent&lt;br/&gt;Policy-WM Co-evolution]
+
+    S --&gt; R --&gt; P --&gt; E
+</pre>
+
+<p>The Execution Loop lets the robot adjust its behavior according to real feedback within the current task; the Prediction Loop lets the robot simulate futures and compare decisions before acting; the Learning Loop consolidates feedback, failures, and imagined experience into long-term capability.</p>
+<p>From this perspective, the core question of future VLA is not only whether the model can generate better actions, but whether the system can continuously answer:</p>
+<ul>
+<li>Is the current behavior deviating?</li>
+<li>What consequences will different actions produce?</li>
+<li>Which predictions are worth believing?</li>
+<li>How should one failure change the next round of the policy and the world model?</li>
+</ul>
+<p>A truly autonomous robot agent needs perception, prediction, action, correction, evaluation, learning, and long-term memory all at once. Closed-loop capability is not a substitute for model scale, but the necessary condition for foundation models to truly enter the physical world and keep adapting.</p>
+<hr>
+<h1 id="references">References<a class="anchor" href="#references" aria-label="链接到本节">#</a></h1>
+<p>All links below point to the arXiv pages of the papers. FM-Steer is released on arXiv under the title <strong>Hume: Introducing System-2 Thinking in Visual-Language-Action Model</strong>.</p>
+<h2 id="execution-loop">Execution Loop<a class="anchor" href="#execution-loop" aria-label="链接到本节">#</a></h2>
+<p>[1] M. Nakamoto, O. Mees, A. Kumar, and S. Levine,<br>
+"<a href="https://arxiv.org/abs/2410.13816" rel="nofollow">Steering Your Generalists: Improving Robotic Foundation Models via Value Guidance</a>," arXiv:2410.13816, 2024.</p>
+<p>[2] J. Kwok et al.,<br>
+"<a href="https://arxiv.org/abs/2506.17811" rel="nofollow">RoboMonkey: Scaling Test-Time Sampling and Verification for Vision-Language-Action Models</a>," arXiv:2506.17811, 2025.</p>
+<p>[3] H. Song et al.,<br>
+"<a href="https://arxiv.org/abs/2505.21432" rel="nofollow">Hume: Introducing System-2 Thinking in Visual-Language-Action Model</a>," arXiv:2505.21432, 2025.<br>
+(The arXiv version corresponding to FM-Steer discussed in this article.)</p>
+<p>[4] K. Black, M. Y. Galliker, and S. Levine,<br>
+"<a href="https://arxiv.org/abs/2506.07339" rel="nofollow">Real-Time Execution of Action Chunking Flow Policies</a>," arXiv:2506.07339, 2025.</p>
+<p>[5] W. Chen et al.,<br>
+"<a href="https://arxiv.org/abs/2606.18589" rel="nofollow">DREAM-Chunk: Reactive Action Chunking with Latent World Model</a>," arXiv:2606.18589, 2026.</p>
+<p>[6] K. Sendai, M. Alvarez, T. Matsushima, Y. Matsuo, and Y. Iwasawa,<br>
+"<a href="https://arxiv.org/abs/2509.23224" rel="nofollow">Leave No Observation Behind: Real-time Correction for VLA Action Chunks</a>," arXiv:2509.23224, 2025.</p>
+<p>[7] Y. Pan et al.,<br>
+"<a href="https://arxiv.org/abs/2607.01804" rel="nofollow">VLA-Corrector: Lightweight Detect-and-Correct Inference for Adaptive Action Horizon</a>," arXiv:2607.01804, 2026.</p>
+<h2 id="prediction-loop">Prediction Loop<a class="anchor" href="#prediction-loop" aria-label="链接到本节">#</a></h2>
+<p>[8] Y. Li, Y. Zhu, J. Wen, C. Shen, and Y. Xu,<br>
+"<a href="https://arxiv.org/abs/2505.19017" rel="nofollow">WorldEval: World Model as Real-World Robot Policies Evaluator</a>," arXiv:2505.19017, 2025.</p>
+<p>[9] J. Quevedo, A. K. Sharma, Y. Sun, V. Suryavanshi, P. Liang, and S. Yang,<br>
+"<a href="https://arxiv.org/abs/2506.00613" rel="nofollow">WorldGym: World Model as An Environment for Policy Evaluation</a>," arXiv:2506.00613, 2025.</p>
+<p>[10] Y. Guo, L. X. Shi, J. Chen, and C. Finn,<br>
+"<a href="https://arxiv.org/abs/2510.10125" rel="nofollow">Ctrl-World: A Controllable Generative World Model for Robot Manipulation</a>," arXiv:2510.10125, 2025.</p>
+<p>[11] Y. Li, Z. Zhou, Y. Chen, Y. Xue, and Y. Zhu,<br>
+"<a href="https://arxiv.org/abs/2604.22152" rel="nofollow">dWorldEval: Scalable Robotic Policy Evaluation via Discrete Diffusion World Model</a>," arXiv:2604.22152, 2026.</p>
+<p>[12] Z. Wu and J. Gao,<br>
+"<a href="https://arxiv.org/abs/2606.04463" rel="nofollow">OSCAR: Omni-Embodiment Action-Conditioned World Model for Robotics</a>," arXiv:2606.04463, 2026.</p>
+<p>[13] C. Ma et al.,<br>
+"<a href="https://arxiv.org/abs/2606.05773" rel="nofollow">PiL-World: A Chunk-Wise World Model for VLA Policy-in-the-Loop Evaluation</a>," arXiv:2606.05773, 2026.</p>
+<p>[14] GigaWorld Team et al.,<br>
+"<a href="https://arxiv.org/abs/2607.02642" rel="nofollow">GigaWorld-1: A Roadmap to Build World Models for Robot Policy Evaluation</a>," arXiv:2607.02642, 2026.</p>
+<h2 id="learning-loop">Learning Loop<a class="anchor" href="#learning-loop" aria-label="链接到本节">#</a></h2>
+<p>[15] D. Hafner, J. Pasukonis, J. Ba, and T. Lillicrap,<br>
+"<a href="https://arxiv.org/abs/2301.04104" rel="nofollow">Mastering Diverse Domains through World Models</a>," arXiv:2301.04104, 2023.</p>
+<p>[16] G. Lu et al.,<br>
+"<a href="https://arxiv.org/abs/2505.18719" rel="nofollow">VLA-RL: Towards Masterful and General Robotic Manipulation with Scalable Reinforcement Learning</a>," arXiv:2505.18719, 2025.</p>
+<p>[17] S. Zhai et al.,<br>
+"<a href="https://arxiv.org/abs/2509.15937" rel="nofollow">A Vision-Language-Action-Critic Model for Robotic Real-World Reinforcement Learning</a>," arXiv:2509.15937, 2025.</p>
+<p>[18] X. Liu, Z. Bai, H. Ci, K. Y. Ma, and M. Z. Shou,<br>
+"<a href="https://arxiv.org/abs/2602.06508" rel="nofollow">World-VLA-Loop: Closed-Loop Learning of Video World Model and VLA Policy</a>," arXiv:2602.06508, 2026.</p>
+<p>[19] Y. Guo, T. Lee, L. X. Shi, J. Chen, P. Liang, and C. Finn,<br>
+"<a href="https://arxiv.org/abs/2602.12063" rel="nofollow">VLAW: Iterative Co-Improvement of Vision-Language-Action Policy and World Model</a>," arXiv:2602.12063, 2026.</p>
+<p>[20] Z. Jiang et al.,<br>
+"<a href="https://arxiv.org/abs/2602.13977" rel="nofollow">WoVR: World Models as Reliable Simulators for Post-Training VLA Policies with RL</a>," arXiv:2602.13977, 2026.</p>
+</article>
+<div class="endsrc src col"><div class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><p>This article is kept in sync with the GitHub repository <a href="https://github.com/ZJU-OmniAI/Awesome-Closed-Loop-VLA"><b>ZJU-OmniAI/Awesome-Closed-Loop-VLA</b></a>. Stars are welcome, and so are issues and pull requests that add papers or fix errors.</p><span class="btns"><a class="btn solid" href="https://github.com/ZJU-OmniAI/Awesome-Closed-Loop-VLA/blob/main/README.md">View on GitHub</a></span></div></div>
+<link rel="stylesheet" href="../../vendor/katex-0.16.11/katex.min.css"><script defer src="../../vendor/katex-0.16.11/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){if(!window.katex)return;document.querySelectorAll(".md .math").forEach(function(el){var d=el.classList.contains("math-display"),t=el.textContent.trim();t=d?t.replace(/^\$\$|\$\$$/g,""):t.replace(/^\$`?|`?\$$/g,"");try{katex.render(t,el,{displayMode:d,throwOnError:false,strict:false})}catch(e){}})});</script>
+<script defer src="../../vendor/mermaid-11.4.1/mermaid.min.js"></script><script>addEventListener("DOMContentLoaded",function(){if(!window.mermaid)return;var dk=matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",fontFamily:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',themeVariables:dk?{background:"#111D31",primaryColor:"#16294A",primaryBorderColor:"#69C0FF",primaryTextColor:"#EAF2FF",lineColor:"#8398B6",secondaryColor:"#14223A",tertiaryColor:"#111D31",edgeLabelBackground:"#111D31",clusterBkg:"#14223A",clusterBorder:"#24395C"}:{background:"#FFFFFF",primaryColor:"#E6F0FD",primaryBorderColor:"#0B6BE0",primaryTextColor:"#0B2447",lineColor:"#6A819F",secondaryColor:"#EEF4FC",tertiaryColor:"#FFFFFF",edgeLabelBackground:"#FFFFFF",clusterBkg:"#F2F6FC",clusterBorder:"#DCE6F3"}});mermaid.run({querySelector:".md pre.mermaid"})});</script>
+<!-- omni-blog:foot (added by tools/build_blog.py) -->
+<section class="omni-foot"><div class="omni-foot-in"><div>Published on the <a href="../../">ZJU-OmniAI Blog</a> · 2026.07.23 · By OmniAI Team</div><div class="omni-cite">When sharing or citing, please link to https://zju-omniai.github.io/blog/closed-loop-vla/en/</div><div class="omni-pn"><a href="../../awesome-jev/en/"><small>← Newer</small>Jev: Structured Decision Models for Agents and Embodied Intelligence</a><a class="omni-older" href="../../awesome-world-model/en/"><small>Older →</small>World Models: From Environment Representations and Future Prediction to Embodied Action</a></div><div class="omni-nav"><a href="../../">← Back to the blog</a><a href="https://github.com/ZJU-OmniAI">GitHub</a><a href="../../feed.xml">RSS</a></div></div></section>
+<!-- /omni-blog:foot -->
+</body>
+</html>

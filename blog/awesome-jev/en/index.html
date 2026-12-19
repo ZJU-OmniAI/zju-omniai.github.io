@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jev: Structured Decision Models for Agents and Embodied Intelligence</title><!-- omni-blog:head (added by tools/build_blog.py) -->
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://zju-omniai.github.io/blog/awesome-jev/en/">
+<link rel="alternate" type="application/rss+xml" title="ZJU-OmniAI Blog" href="../../feed.xml">
+<link rel="alternate" hreflang="zh-CN" href="https://zju-omniai.github.io/blog/awesome-jev/">
+<link rel="alternate" hreflang="en" href="https://zju-omniai.github.io/blog/awesome-jev/en/">
+<meta name="description" content="Jev turns part of a model&#x27;s calls into structured judgments: a choice among candidates, a graded score, a probability, or an image location. This survey covers its interface and community implementations, and how it is used, and where it falls short, in software agents, robot navigation, and local control. A 72-page report is included.">
+<meta name="author" content="Jiahao Chen, Acceleter, Lizhou Liang, KagaKouk0">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZJU-OmniAI Blog">
+<meta property="og:title" content="Jev: Structured Decision Models for Agents and Embodied Intelligence · Connecting typed judgments with state representation, action selection, and execution feedback">
+<meta property="og:description" content="Jev turns part of a model&#x27;s calls into structured judgments: a choice among candidates, a graded score, a probability, or an image location. This survey covers its interface and community implementations, and how it is used, and where it falls short, in software agents, robot navigation, and local control. A 72-page report is included.">
+<meta property="og:url" content="https://zju-omniai.github.io/blog/awesome-jev/en/">
+<meta property="article:published_time" content="2026-10-29">
+<meta property="og:image" content="https://zju-omniai.github.io/blog/covers/awesome-jev.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0}
+.omni-bar{background:#0B2447;color:#EAF2FF;font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;position:relative;z-index:20}
+.omni-bar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px))}
+.omni-bar a{color:inherit;text-decoration:none}
+.omni-bar .omni-brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.01em;margin-right:auto}
+.omni-bar .omni-brand em{font-style:normal;font-weight:500;color:#9FC3F0;padding-left:8px;border-left:1px solid #2C4A78}
+.omni-bar .omni-logo{width:22px;height:22px;flex:none}
+.omni-bar .omni-links{display:flex;gap:16px;color:#B7C7DD}
+.omni-bar .omni-links a:hover{color:#FFFFFF}
+@media (max-width:520px){.omni-bar .omni-links .omni-hide{display:none}}
+.omni-foot{margin:56px 0 0;padding:28px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));background:#F2F6FC;border-top:1px solid #DCE6F3;color:#38526F;font:14px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif}
+.omni-foot-in{max-width:740px;margin:0 auto;display:grid;gap:10px}
+.omni-foot a{color:#0B6BE0;text-decoration:none}.omni-foot a:hover{text-decoration:underline}
+.omni-foot .omni-cite{font-size:13px;color:#6A819F;word-break:break-all}
+.omni-foot .omni-pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.omni-foot .omni-pn a{display:block;padding:12px 14px;border:1px solid #DCE6F3;border-radius:10px;background:#FFFFFF;color:#0B2447}
+.omni-foot .omni-pn a:hover{border-color:#0B6BE0;text-decoration:none}
+.omni-foot .omni-pn small{display:block;color:#6A819F;font-size:12px}
+.omni-foot .omni-pn .omni-older{grid-column:2;text-align:right}
+.omni-foot .omni-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
+@media (prefers-color-scheme:dark){
+.omni-foot{background:#0B1322;border-top-color:#24395C;color:#B7C7DD}
+.omni-foot a{color:#69C0FF}.omni-foot .omni-cite,.omni-foot .omni-pn small{color:#8398B6}
+.omni-foot .omni-pn a{background:#111D31;border-color:#24395C;color:#EAF2FF}}</style>
+<!-- /omni-blog:head -->
+
+<meta name="generator" content="tools/sync_github_posts.py from ZJU-OmniAI/Awesome-Jev/README.md">
+<style>:root{--bg:#F8FBFF;--surface:#FFFFFF;--sunk:#EEF4FC;--line:#DCE6F3;--ink:#0B2447;--body:#2C4563;--muted:#6A819F;
+--brand:#0B6BE0;--brand-ink:#0549A0;--brand-soft:#E6F0FD;--code:#F2F6FC;
+--note:#0B6BE0;--tip:#1C8754;--important:#5B4CC4;--warning:#B5830C;--caution:#C0453B;
+--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+--serif:"Source Serif 4","Songti SC","STSong","Noto Serif SC",Georgia,serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1322;--surface:#111D31;--sunk:#14223A;--line:#24395C;
+--ink:#EAF2FF;--body:#C3D1E4;--muted:#8398B6;--brand:#69C0FF;--brand-ink:#A3E3FF;--brand-soft:#16294A;--code:#14223A;
+--note:#69C0FF;--tip:#41BE7E;--important:#9086F2;--warning:#E1AE48;--caution:#E8776D;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16.5px/1.85 var(--sans);-webkit-font-smoothing:antialiased}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+header.ph{background:var(--surface);border-bottom:1px solid var(--line);padding:56px 0 36px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg);font-size:13px;font-weight:600}
+.lang a,.lang span{padding:2px 12px;border-radius:999px;color:var(--muted)}
+.lang span{background:var(--ink);color:var(--surface)}
+.lang a:hover{color:var(--brand);text-decoration:none}
+header.ph h1{margin:0;color:var(--ink);font-family:var(--serif);font-size:clamp(30px,4.6vw,46px);line-height:1.18;letter-spacing:-.01em;text-wrap:balance}
+header.ph .sub{margin:14px 0 0;color:var(--ink);font-size:clamp(17px,2.2vw,20px);line-height:1.6}
+header.ph .meta{margin:16px 0 0;color:var(--muted);font-size:14px}
+.src{margin-top:28px}
+.src .box{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font-size:14.5px;line-height:1.7;color:var(--ink)}
+.src .box svg{flex:none;width:22px;height:22px;fill:currentColor}
+.src .box p{margin:0;flex:1 1 300px}
+.src .btns{display:flex;gap:8px;flex-wrap:wrap}
+.src .btn{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid var(--brand);color:var(--brand);font-weight:600;font-size:13.5px;white-space:nowrap}
+.src .btn.solid{background:var(--brand);color:var(--surface)}
+.src .btn:hover{text-decoration:none;filter:brightness(1.08)}
+article.md{padding-top:12px;padding-bottom:24px;overflow-wrap:break-word}
+.md h1,.md h2,.md h3,.md h4{color:var(--ink);line-height:1.4;scroll-margin-top:16px;position:relative}
+.md h1{font-size:26px;margin:56px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:var(--serif)}
+.md h2{font-size:22px;margin:44px 0 14px;font-family:var(--serif)}
+.md h1+h2{margin-top:24px}
+.md h3{font-size:18.5px;margin:32px 0 10px}
+.md h4{font-size:16.5px;margin:24px 0 8px}
+.md .anchor{margin-left:.4em;color:var(--muted);opacity:0;font-weight:400;text-decoration:none}
+.md h1:hover .anchor,.md h2:hover .anchor,.md h3:hover .anchor,.md h4:hover .anchor{opacity:1}
+.md p,.md ul,.md ol,.md blockquote,.md .table,.md pre,.md details,.md .markdown-alert{margin:0 0 16px}
+.md ul,.md ol{padding-left:1.6em}.md li+li{margin-top:4px}.md li>ul,.md li>ol{margin:4px 0 0}
+.md strong{color:var(--ink)}
+.md hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.md img{max-width:100%;height:auto;border-radius:8px}
+.md p>a>img:only-child,.md p>img:only-child{display:block;margin:8px auto;background:#fff;padding:6px;border:1px solid var(--line)}
+.md img[src*="shields.io"],.md img[src*="awesome.re"]{display:inline;background:none;padding:0;border:0;border-radius:0;margin:0}
+.md blockquote{padding:4px 0 4px 18px;border-left:3px solid var(--brand);color:var(--body)}
+.md blockquote p{margin:6px 0}
+.md code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.15em .4em;border-radius:5px}
+.md pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+.md pre code{background:none;padding:0;font-size:13.5px}
+.md pre.mermaid{background:var(--surface);text-align:center;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.md pre.mermaid[data-processed]{color:inherit}
+.md .table{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.md table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.65}
+.md th{background:var(--sunk);color:var(--ink);text-align:left;font-weight:700}
+.md th,.md td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.md td{min-width:96px}
+.md tr:last-child td{border-bottom:0}
+.md .math-display{display:block;overflow-x:auto;overflow-y:hidden;padding:6px 0;text-align:center}
+.md details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--surface)}
+.md summary{cursor:pointer;color:var(--ink);font-weight:600}
+.md .markdown-alert{padding:10px 16px;border-left:4px solid var(--note);background:var(--surface);border-radius:0 10px 10px 0}
+.md .markdown-alert-title{display:flex;align-items:center;gap:6px;font-weight:700;margin:0 0 4px;color:var(--note)}
+.md .markdown-alert-title svg{fill:currentColor}
+.md .markdown-alert-tip{border-color:var(--tip)}.md .markdown-alert-tip .markdown-alert-title{color:var(--tip)}
+.md .markdown-alert-important{border-color:var(--important)}.md .markdown-alert-important .markdown-alert-title{color:var(--important)}
+.md .markdown-alert-warning{border-color:var(--warning)}.md .markdown-alert-warning .markdown-alert-title{color:var(--warning)}
+.md .markdown-alert-caution{border-color:var(--caution)}.md .markdown-alert-caution .markdown-alert-title{color:var(--caution)}
+.md g-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.md .task-list-item{list-style:none}.md .task-list-item input{margin:0 .4em 0 -1.4em}
+.endsrc{margin-top:8px;margin-bottom:8px}
+@media (max-width:600px){body{font-size:16px}header.ph{padding:40px 0 28px}.md h1{font-size:23px}.md h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+</head>
+<body><!-- omni-blog:bar (added by tools/build_blog.py) -->
+<div class="omni-bar" role="navigation" aria-label="ZJU-OmniAI Blog"><div class="omni-bar-in"><a class="omni-brand" href="../../"><svg class="omni-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="omniLogoBar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B6BE0"/><stop offset="1" stop-color="#5CC0FA"/></linearGradient></defs><circle cx="16" cy="16" r="10.5" fill="none" stroke="url(#omniLogoBar)" stroke-width="3"/><circle cx="16" cy="5.5" r="3.6" fill="#0B8A9A"/><circle cx="26.5" cy="16" r="3.6" fill="#1E5FD0"/><circle cx="16" cy="26.5" r="3.6" fill="#1C8754"/><circle cx="5.5" cy="16" r="3.6" fill="#5B4CC4"/></svg><span>ZJU-OmniAI</span><em>Blog</em></a><span class="omni-links"><a href="../../">All posts</a><a class="omni-hide" href="https://github.com/ZJU-OmniAI">GitHub</a></span></div></div>
+<!-- /omni-blog:bar -->
+
+<header class="ph"><div class="col">
+<div class="top"><p class="kicker">Survey</p><nav class="lang" aria-label="语言 / Language"><a href="../" hreflang="zh-CN" lang="zh-CN">中文</a><span aria-current="page">English</span></nav></div>
+<h1>Jev: Structured Decision Models for Agents and Embodied Intelligence</h1>
+<p class="sub">Connecting typed judgments with state representation, action selection, and execution feedback</p>
+<p class="meta">First published 2026.10.29 · Last updated 2026.11.11 · By Jiahao Chen, Acceleter, Lizhou Liang, KagaKouk0</p>
+</div></header>
+<div class="src col"><div class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><p>This article is kept in sync with the GitHub repository <a href="https://github.com/ZJU-OmniAI/Awesome-Jev"><b>ZJU-OmniAI/Awesome-Jev</b></a>. Stars are welcome, and so are issues and pull requests that add papers or fix errors.</p><span class="btns"><a class="btn solid" href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/README.md">View on GitHub</a></span></div></div>
+<article class="md col">
+<blockquote>
+<p><strong>Jev: Structured Decision Models for Agents and Embodied Intelligence</strong></p>
+<p>Connecting typed judgments with state representation, action selection, and execution feedback.</p>
+</blockquote>
+<p><a id="report-pdf"></a></p>
+<h2 id="jev-research--full-report">Jev Research · Full Report<a class="anchor" href="#jev-research--full-report" aria-label="链接到本节">#</a></h2>
+<p><strong><a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/reports/Jev-Research.pdf">Read online</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/reports/Jev-Research.pdf?raw=true">Download PDF</a></strong></p>
+<p>72 pages · Chinese · Model mechanisms, agent applications, and embodied intelligence</p>
+<p align="center">
+  <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/reports/Jev-Research.pdf">
+    <img loading="lazy" decoding="async" src="../assets/assets-jev-research-cover.png" alt="Jev Research report cover; click to read the full PDF" width="640" style="max-width: 100%;">
+  </a>
+</p>
+<hr>
+<p align="center">
+  <a target="_blank" rel="noopener noreferrer" href="../assets/assets-overview.svg"><img loading="lazy" decoding="async" src="../assets/assets-overview.svg" alt="Jev research map: model foundations, software agents, and embodied intelligence share a state–decision–execution–feedback loop" width="100%" style="max-width: 100%;"></a>
+</p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/LICENSE"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/604a11e1988d8490b7eccd871baf94d777cca06d37b4f80011b96b6896bbd0c5/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4170616368652d2d322e302d3235363365622e737667" alt="License: Apache-2.0" data-canonical-src="https://img.shields.io/badge/License-Apache--2.0-2563eb.svg" style="max-width: 100%;"></a><br>
+<a href="#scope"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/86d93275ed0cd14823e6ac38b19ff7b21c1a7394dceaba21537b6fd627e35bae/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f53636f70652d52657365617263685f67756964652d3066373636652e737667" alt="Scope: Research guide" data-canonical-src="https://img.shields.io/badge/Scope-Research_guide-0f766e.svg" style="max-width: 100%;"></a><br>
+<a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/CONTRIBUTING.md"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/1ce116a537eb869972b53c13dd64977eef7d0befbca7f53611076b99c45a98f1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f436f6e747269627574696f6e732d57656c636f6d652d3763336165642e737667" alt="Contributions welcome" data-canonical-src="https://img.shields.io/badge/Contributions-Welcome-7c3aed.svg" style="max-width: 100%;"></a></p>
+
+<p><strong>37 curated resources</strong> · Foundations 16 · Agents 4 · Embodied AI 17</p>
+
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/report.md">Survey</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/multimodal.md">Multimodal interfaces</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/community-models.md">Community implementations</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/evaluation.md">Evaluation</a></p>
+<h2 id="contents">Contents<a class="anchor" href="#contents" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><a href="#report-pdf">Full report PDF</a></li>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#scope">Research scope</a></li>
+<li><a href="#three-directions">Taxonomy</a></li>
+<li><a href="#decision-loop">A shared decision loop</a></li>
+<li><a href="#foundations">1. Model foundations</a></li>
+<li><a href="#agents">2. Agent applications</a></li>
+<li><a href="#embodied">3. Embodied intelligence</a></li>
+<li><a href="#evaluation">Evaluation and benchmarks</a></li>
+<li><a href="#reading-routes">Reading routes</a></li>
+<li><a href="#open-questions">Open questions</a></li>
+<li><a href="#repository-layout">Repository layout</a></li>
+<li><a href="#contributing">Contributing and acknowledgments</a></li>
+</ul>
+<p><a id="introduction"></a></p>
+<h2 id="introduction">Introduction<a class="anchor" href="#introduction" aria-label="链接到本节">#</a></h2>
+<p>Tool use, context filtering, navigation, and local control involve many decisions with bounded answer spaces. Jev expresses these as typed judgments over a shared state. <strong>Choice, Score, Noul, and Box</strong> return candidate selections, ordinal scores, proposition probabilities, and image locations, allowing model outputs to inform program branches, candidate ranking, and execution checks.</p>
+<p>The value of a local judgment depends on its place in a complete system. State representation determines the available evidence, candidate construction determines the available actions, and execution feedback determines when to correct or replan. This survey connects <strong>model foundations, agent applications, and embodied intelligence</strong> through their interfaces, representative methods, open-source projects, and evaluations.</p>
+<p><a id="scope"></a></p>
+<h2 id="research-scope">Research scope<a class="anchor" href="#research-scope" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><strong>Models and interfaces</strong>: System One, shared state, typed outputs, multimodal judgments, confidence, and community models.</li>
+<li><strong>Software agents</strong>: Browser and desktop actions, tool selection, context management, model routing, and continuous decisions.</li>
+<li><strong>Embodied intelligence</strong>: Visual navigation, action simulation, skill selection, local control, action reuse, and physical feedback.</li>
+<li><strong>Evaluation and related work</strong>: Decision quality, task success, end-to-end cost, and relevant mechanisms in closed-loop VLA and world models.</li>
+</ul>
+<p>TypeSafe provides official Jev capabilities through a hosted API. Community implementations such as OpenJev, Visual Jev, NanoJev, and CLM use their own models and training methods. The sections below distinguish their mechanisms, results, and operating conditions.</p>
+<p><a id="three-directions"></a></p>
+<h2 id="taxonomy">Taxonomy<a class="anchor" href="#taxonomy" aria-label="链接到本节">#</a></h2>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Direction</th>
+<th>Central question</th>
+<th>Main subjects</th>
+<th>Detailed guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model foundations</strong></td>
+<td>What does Jev return, and when should a decision be trusted?</td>
+<td>Text/image state, Choice / Score / Noul / Box, calibration, community models</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/foundations.md">Foundations</a></td>
+</tr>
+<tr>
+<td><strong>Agent applications</strong></td>
+<td>Does a faster judgment improve a complete software task?</td>
+<td>Browser and desktop actions, context retention, routing, state freshness</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/agents.md">Agents</a></td>
+</tr>
+<tr>
+<td><strong>Embodied intelligence</strong></td>
+<td>Does a selected action produce the intended physical progress?</td>
+<td>Navigation, simulation-assisted selection, local control, action reuse</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/embodied.md">Embodied AI</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>These directions share an interface but require different evaluation. Classification accuracy, browser task completion, and manipulation success are not interchangeable scores.</p>
+<p><a id="decision-loop"></a></p>
+<h2 id="a-shared-decision-loop">A shared decision loop<a class="anchor" href="#a-shared-decision-loop" aria-label="链接到本节">#</a></h2>
+<pre class="mermaid">flowchart LR
+    O[Observation and history] --&gt; S[State and candidates]
+    S --&gt; J[Jev: typed judgment]
+    J --&gt; C[Code: validate and execute]
+    C --&gt; F[Observe the consequence]
+    F --&gt; O
+    J --&gt;|Need new content or a plan| P[Generator or planner]
+    P --&gt; S
+    W[Simulator or world model] --&gt;|Optional predicted outcomes| S
+</pre>
+
+<p>The model returns a judgment or location. The application validates it, decides what to execute, and checks whether the observed result satisfies the task. A typed answer can still be the wrong decision.</p>
+<p><a id="foundations"></a></p>
+<h2 id="1-model-foundations">1. Model foundations<a class="anchor" href="#1-model-foundations" aria-label="链接到本节">#</a></h2>
+<p><strong>State → Questions → Typed answers → Program behavior.</strong></p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Output meaning</th>
+<th>Example question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Choice</strong></td>
+<td>A selected candidate and option probabilities</td>
+<td>Continue, observe again, or replan?</td>
+</tr>
+<tr>
+<td><strong>Score</strong></td>
+<td>A probability distribution over ordered levels and an associated score</td>
+<td>How much task progress is visible?</td>
+</tr>
+<tr>
+<td><strong>Noul</strong></td>
+<td>The probability that a proposition is true</td>
+<td>Does the observation support successful completion?</td>
+</tr>
+<tr>
+<td><strong>Box (1.14, experimental)</strong></td>
+<td>One normalized target box and confidence</td>
+<td>Where is the mug in the image?</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Questions in the same request share state and are evaluated independently. If one judgment depends on another answer, encode that dependency in the application. Choice / Score confidence is derived from probabilities; Box returns localization confidence separately. Evaluate correctness, calibration, and localization quality independently.</p>
+<p><strong>Both Jev 1.13 and 1.14 accept images; Box requires 1.14.</strong> Images can enter state, instructions, and criteria. Send <code class="notranslate">TypeSafe-Danger-Zone-Images: true</code>; images and Box remain experimental. Box returns a rectangle even for absent targets, so pair it with a presence check. See the <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/multimodal.md">multimodal guide</a>.</p>
+
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Resource</th>
+<th>Role / takeaway</th>
+<th>Evidence and scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev" rel="nofollow">Introducing System One Models &amp; Jev</a></td>
+<td>The System One positioning, typed decisions, and vendor descriptions of sampling and RLCD.</td>
+<td><strong>Official</strong> · Architecture and training are vendor descriptions; workflow comparisons are vendor-reported.</td>
+</tr>
+<tr>
+<td><a href="https://docs.typesafe.ai/introduction/quickstart" rel="nofollow">TypeSafe Quick Start</a></td>
+<td>State, questions, and typed answers in one request.</td>
+<td><strong>Official</strong> · Use the current SDK/API documentation for actual integration.</td>
+</tr>
+<tr>
+<td><a href="https://docs.typesafe.ai/concepts/state" rel="nofollow">State</a></td>
+<td>Build shared textual, structured, or image-referencing state for independent questions.</td>
+<td><strong>Official</strong> · Same-request answers are not a sequential reasoning chain.</td>
+</tr>
+<tr>
+<td><a href="https://docs.typesafe.ai/primitives/choice" rel="nofollow">Choice</a></td>
+<td>Choose among predefined candidates with an option distribution.</td>
+<td><strong>Official</strong> · Missing candidates cannot be recovered by the selector.</td>
+</tr>
+<tr>
+<td><a href="https://docs.typesafe.ai/primitives/score" rel="nofollow">Score</a></td>
+<td>Evaluate an ordered set of levels rather than generate an explanation.</td>
+<td><strong>Official</strong> · Levels must describe one interpretable dimension.</td>
+</tr>
+<tr>
+<td><a href="https://docs.typesafe.ai/primitives/noul" rel="nofollow">Noul</a></td>
+<td>Return a probability for a yes/no proposition.</td>
+<td><strong>Official</strong> · Thresholds need task-specific validation; no separate native confidence field.</td>
+</tr>
+<tr>
+<td><a href="https://docs.typesafe.ai/confidence" rel="nofollow">Confidence</a></td>
+<td>Explain how Choice and Score confidence is derived from their distributions.</td>
+<td><strong>Official</strong> · Distribution concentration does not guarantee factual correctness or task success.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2609.37647" rel="nofollow">Evaluating and Benchmarking the System One Model Jev</a></td>
+<td>Independent evaluation across 37 datasets, including accuracy, calibration, and selective prediction.</td>
+<td><strong>Paper</strong> · Preprint; conclusions depend on model version, prompts, baselines, and answer coverage.</td>
+</tr>
+<tr>
+<td><a href="https://docs.typesafe.ai/go/images" rel="nofollow">Images: multimodal state and criteria</a></td>
+<td>Images in shared state, instructions, and answer criteria; Jev 1.13 and 1.14 support image input.</td>
+<td><strong>Official</strong> · Experimental; requires the images header and documented image/request limits.</td>
+</tr>
+<tr>
+<td><a href="https://docs.typesafe.ai/go/box" rel="nofollow">Box: image localization</a></td>
+<td>Jev 1.14 returns one normalized target box per question, alongside confidence.</td>
+<td><strong>Official</strong> · Experimental; absent targets still produce boxes, so validate presence separately.</td>
+</tr>
+<tr>
+<td><a href="https://rohitghumare.com/blog/typesafe-870m-can-jev-see/" rel="nofollow">Can Jev See? A 48-image COCO evaluation</a></td>
+<td>Community comparison of image Noul, word/picture Choice, Score, and Box across two Jev versions.</td>
+<td><strong>Demo</strong> · 48 selected images, repeated calls and imperfect labels; author-reported, not a full COCO benchmark.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/razorback16/openjev">OpenJev</a></td>
+<td>Read and normalize candidate-token probabilities at diffusion answer slots using existing weights.</td>
+<td><strong>Project</strong> · Independent implementation; grouping, rereads, and entropy confidence differ from official Jev.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/guanxuyu-sv/Visual-Jev">Visual Jev: code and released adapter</a></td>
+<td>Qwen3-VL answer-SFT LoRA, existing LM-head readout, and shared visual-prefix batching.</td>
+<td><strong>Project / Paper</strong> · Community model; quickstart supports Choice with 2–16 options, not the official multimodal API.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2609.25845" rel="nofollow">Visual Jev: Accurate and Efficient Decisions from Shared Visual Context</a></td>
+<td>Separates training accuracy gains from shared-image execution and amortized throughput.</td>
+<td><strong>Paper</strong> · Four forced-choice tasks, one backbone family, one timing machine; 5.7 ms/question is not request latency.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/TianyuCodings/NanoJev">NanoJev</a></td>
+<td>Qwen3-0.6B and a shared decision head jointly trained for four games.</td>
+<td><strong>Project / Demo</strong> · unified-games-v1 selects step 400; task-specific training and reported tests do not establish a general replacement.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Contrastive-LM/CLM">Contrastive Language Models (CLM)</a></td>
+<td>Frozen Qwen3-8B plus contrastively trained state/action projections and independently cached candidates.</td>
+<td><strong>Project</strong> · Text encoder in reviewed release; visual support is roadmap work and reported speedups are task-specific.</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+
+<p>Read <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/foundations.md">foundations</a> for interfaces, confidence, and evaluation; <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/multimodal.md">multimodality</a> for images, Box, candidate-design examples, and the community COCO report; and <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/community-models.md">community models</a> for OpenJev, Visual Jev, NanoJev, and CLM training/execution routes. <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/examples/README.md">Request examples</a> cover structured state and images.</p>
+<p><a id="agents"></a></p>
+<h2 id="2-agent-applications">2. Agent applications<a class="anchor" href="#2-agent-applications" aria-label="链接到本节">#</a></h2>
+<p><strong>Observe → Represent → Decide → Execute → Verify.</strong></p>
+<p>The four case studies cover different parts of an agent: actions on a web page, actions on a desktop, retention of internal history, and decisions against a continuously changing external state. In each case, candidate extraction and execution are substantial parts of the system.</p>
+
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Resource</th>
+<th>Role / takeaway</th>
+<th>Evidence and scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/browser-use/jev-ultrafast">jev-ultrafast</a></td>
+<td>Select browser operations and numbered DOM targets; use a separate generator for free text.</td>
+<td><strong>Project / Demo</strong> · One flight-search task and engineering timings do not establish cross-site reliability.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/awlevin/typesafe-computer-use">typesafe-computer-use</a></td>
+<td>OCR and accessibility build state; Jev selects an action and target reference.</td>
+<td><strong>Project / Demo</strong> · Perception pipelines differ in the reported comparison; compare full-step and task costs.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tamaratran/fast-jev-compaction">fast-jev-compaction</a></td>
+<td>Use paired retention judgments to keep, truncate, or remove tool interactions.</td>
+<td><strong>Project</strong> · Concept animations and mock demos are not measurements of downstream task quality.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/jarrodwatts/jev-trader">jev-trader</a></td>
+<td>Study decision freshness in a continuous market-state and execution loop.</td>
+<td><strong>Project / Demo</strong> · The reviewed public demo is dry-run/mock; no live-profit claim.</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+
+<p>The <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/agents.md">agent guide</a> compares model and program responsibilities, stale-target failures, context deletion, and end-to-end timing. It also proposes controlled experiments for evidence selection and model routing.</p>
+<p><a id="embodied"></a></p>
+<h2 id="3-embodied-intelligence">3. Embodied intelligence<a class="anchor" href="#3-embodied-intelligence" aria-label="链接到本节">#</a></h2>
+<p><strong>Observe physical state → Select an executable option → Act → Measure physical progress.</strong></p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Subdirection</th>
+<th>Jev's decision</th>
+<th>What the rest of the system supplies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spatial cognition</td>
+<td>Waypoint, direction, target, or stop</td>
+<td>Perception, spatial relationships, candidate routes</td>
+</tr>
+<tr>
+<td>Action preview</td>
+<td>Skill or atomic input given predicted consequences</td>
+<td>Branch simulation or another explicit predictor</td>
+</tr>
+<tr>
+<td>Local behavior</td>
+<td>Intent, Cartesian direction, gripper state</td>
+<td>Kinematics, servo control, constraints, contact sensing</td>
+</tr>
+<tr>
+<td>Execution feedback</td>
+<td>Reuse an action suffix or regenerate</td>
+<td>An action generator, execution traces, fresh observations</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>The robot cases studied here typically provide Jev with textual or structured observations. Those historical implementations typically process images, geometry, and contact signals in other modules; this does not imply that official Jev lacks image inputs. Simulation rollouts in jev-libero and the Stacker study use known simulators; they do not establish a Jev integration with a learned world model.</p>
+
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>Resource</th>
+<th>Role / takeaway</th>
+<th>Evidence and scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/abs/2609.34969" rel="nofollow">NavJev</a></td>
+<td>Compress visual navigation into action-centered waypoint descriptions and history.</td>
+<td><strong>Paper / Demo</strong> · Reported 100-task simulation comparison; input design and non-reasoning baselines matter.</td>
+</tr>
+<tr>
+<td><a href="https://research.dimensional.org/system-one-navigation/" rel="nofollow">Can Jev Nav / Nav Arena</a></td>
+<td>Navigation actions from structured spatial state, with broad system comparisons.</td>
+<td><strong>Project</strong> · Main evaluation, short-range subset, representation study, and real-robot demo are different sets.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2610.01834" rel="nofollow">Code Owns the Simulation, Jev Owns the Evaluation</a></td>
+<td>Separate programmatic skill simulation from language-conditioned skill selection.</td>
+<td><strong>Paper</strong> · Changing torque to skills also changes control assistance; this uses a known simulator.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Dimweaker/jev-libero">jev-libero</a></td>
+<td>Use short branch simulations to choose intent, action family, and atomic input.</td>
+<td><strong>Project / Demo</strong> · Passing examples are not a standard LIBERO benchmark score or a learned world-model result.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FBddcz/embodied-jev">EmbodiedJev</a></td>
+<td>Combine visual planning with local direction and gripper decisions.</td>
+<td><strong>Project / Demo</strong> · Small development runs; track object progress as well as end-effector motion.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lykycy123/RoboJEV">RoboJEV</a></td>
+<td>Two-stage intent and XYZ/gripper selection in MuJoCo manipulation.</td>
+<td><strong>Project</strong> · The reported rule baseline completes more tasks; whole-arm feasibility remains a control concern.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2609.34261" rel="nofollow">RoboICL — Jev action-reuse study</a></td>
+<td>Decide whether to reuse the remaining action suffix or regenerate it.</td>
+<td><strong>Paper</strong> · Jev substudy: two development tasks, five layouts each; main-framework videos are separate.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ZJUCQR/GeoLingo">GeoLingo (formerly DepthJev)</a></td>
+<td>Translate metric depth and object detections into text facts for Jev navigation decisions.</td>
+<td><strong>Project</strong> · Author-reported 300-episode EB-Navigation evaluation; target-type errors are prominent on visual-appearance tasks.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Dililianxice/jev-robotic-arm-benchmark">jev-robotic-arm-benchmark</a></td>
+<td>Compare Jev, a structured LLM selector, and rules through the same xArm interface.</td>
+<td><strong>Project</strong> · Three nearby starts and 16 paired probes; API waiting pauses simulation.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Vankleben/jev-arm-lab">jev-arm-lab</a></td>
+<td>Study skill choice and the mismatch between grasp judgments and physical attachment.</td>
+<td><strong>Project</strong> · Decision events within one episode are correlated, not independent task trials.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/DanMcInerney/robots-world">Robots World</a></td>
+<td>Explore state aging, tracking, and feedback while the environment keeps moving.</td>
+<td><strong>Project / Demo</strong> · Small trials and post-hoc criteria must remain distinguishable.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/RomanSlack/jev-drone">jev-drone</a></td>
+<td>Separate slower semantic decisions from faster flight control and constraints.</td>
+<td><strong>Project / Demo</strong> · Simulation; architecture frequencies are project settings, not general Jev guarantees.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Alpha-Harper-Franklin/jev-wam">jev-wam</a></td>
+<td>Propose choosing between plan reuse, observation, and expensive prediction.</td>
+<td><strong>Proposal</strong> · Design-stage material in the reviewed snapshot, without completed integration results.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-Closed-Loop-VLA">Awesome Closed-Loop VLA</a></td>
+<td>A three-loop framework for execution, prediction, and learning.</td>
+<td><strong>Background</strong> · Conceptual connection; the surveyed methods do not all use Jev.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model">Awesome World Model</a></td>
+<td>World-model foundations, executability, and evaluation resources.</td>
+<td><strong>Background</strong> · Resource index; not a Jev world-model implementation.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2506.09985" rel="nofollow">V-JEPA 2</a></td>
+<td>Action-conditioned latent prediction provides a reference for learned planning models.</td>
+<td><strong>Background / Paper</strong> · No Jev integration is established by this paper.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a></td>
+<td>Robot manipulation environment and task suites used by several examples.</td>
+<td><strong>Background / Project</strong> · A custom task subset is not the official suite evaluation.</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+
+<p>The <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/embodied.md">embodied guide</a> distinguishes the seven main cases, author-reported results, and the three proposed experiments: execution correction, active observation, and selective prediction.</p>
+<p><a id="evaluation"></a></p>
+<h2 id="evaluation-and-benchmarks">Evaluation and benchmarks<a class="anchor" href="#evaluation-and-benchmarks" aria-label="链接到本节">#</a></h2>
+<p>Catalog labels distinguish <strong>Official</strong>, <strong>Paper</strong>, <strong>Project</strong>, <strong>Demo</strong>, <strong>Proposal</strong>, and <strong>Background</strong>. A paper can be a preprint; a project can have only small development runs; a background resource need not use Jev at all. See <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/data/README.md">label definitions</a>.</p>
+<p>Compare systems at a fixed task boundary. Hold the state, candidate set, executor, and task initialization constant where the research question allows it. Report task success together with total cost, wall-clock time, retries, and failures. Separate model latency from perception, simulation, and execution time.</p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/evaluation.md">Evaluation guide</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/source-notes.md">Evidence and source notes</a></p>
+<p><a id="reading-routes"></a></p>
+<h2 id="reading-routes">Reading routes<a class="anchor" href="#reading-routes" aria-label="链接到本节">#</a></h2>
+<ol>
+<li><strong>Understand the interface:</strong> State → Choice / Score / Noul / Box → Confidence → image evidence limits → community models and independent evaluation.</li>
+<li><strong>Build a software agent:</strong> jev-ultrafast → typesafe-computer-use → fast-jev-compaction → full-task evaluation.</li>
+<li><strong>Study robotics:</strong> RoboJEV → jev-libero → EmbodiedJev → RoboICL's action-reuse substudy.</li>
+<li><strong>Connect to closed-loop VLA:</strong> execution feedback → prediction validity → when to replan or request a world-model rollout.</li>
+</ol>
+<p><a id="open-questions"></a></p>
+<h2 id="open-questions">Open questions<a class="anchor" href="#open-questions" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><strong>Decision reliability:</strong> which probability statistic and threshold transfer to new tasks and candidate sets?</li>
+<li><strong>Information quality:</strong> how do original images, crops, textual summaries, and combined state change the available evidence and decisions?</li>
+<li><strong>Computation allocation:</strong> when does an extra observation or expensive model call pay for itself?</li>
+<li><strong>Feedback quality:</strong> how can the system distinguish command execution from task progress?</li>
+<li><strong>Long-term adaptation:</strong> can logged failures improve state construction and decision policies under a fixed evaluation protocol?</li>
+</ul>
+<p>The <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/docs/roadmap.md">research roadmap</a> describes falsifiable experiments across all three directions. These are proposals, not reported results.</p>
+<p><a id="repository-layout"></a></p>
+<h2 id="repository-layout">Repository layout<a class="anchor" href="#repository-layout" aria-label="链接到本节">#</a></h2>
+<pre lang="text" class="notranslate"><code class="notranslate">README.md / README_zh.md       Bilingual overview and generated resource tables
+reports/Jev-Research.pdf       Full Jev Research report (Chinese, 72 pages)
+assets/jev-research-cover.png  Report cover preview
+assets/overview.svg           Original vector overview
+docs/report.md / report_zh.md  Bilingual technical survey
+docs/                         Topic guides, evaluation, and research roadmap
+data/resources.json           Bilingual resource catalog
+examples/                     Illustrative request and interpretation
+scripts/                      Catalog generation and repository validation
+.github/                      Contribution templates and CI
+</code></pre>
+<p>No installation or API key is needed to read the repository. To maintain it, use Python 3.10 or newer:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">python3 scripts/update_catalog.py
+python3 scripts/check_repository.py</pre></div>
+<p><a id="contributing"></a></p>
+<h2 id="contributing-and-acknowledgments">Contributing and acknowledgments<a class="anchor" href="#contributing-and-acknowledgments" aria-label="链接到本节">#</a></h2>
+<p>Add a resource, correct a claim, or contribute a reproducible case through <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/CONTRIBUTING.md">the contribution guide</a>. Summaries should identify the decision interface and the strongest supporting evidence, including negative results.</p>
+<p>We thank the authors of the linked papers, projects, and public records. Original content in this repository is licensed under <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/LICENSE">Apache-2.0</a>; third-party materials retain their respective licenses.</p>
+<p>For citation metadata, see <a href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/CITATION.cff">CITATION.cff</a>.</p>
+</article>
+<div class="endsrc src col"><div class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><p>This article is kept in sync with the GitHub repository <a href="https://github.com/ZJU-OmniAI/Awesome-Jev"><b>ZJU-OmniAI/Awesome-Jev</b></a>. Stars are welcome, and so are issues and pull requests that add papers or fix errors.</p><span class="btns"><a class="btn solid" href="https://github.com/ZJU-OmniAI/Awesome-Jev/blob/main/README.md">View on GitHub</a></span></div></div>
+<script defer src="../../vendor/mermaid-11.4.1/mermaid.min.js"></script><script>addEventListener("DOMContentLoaded",function(){if(!window.mermaid)return;var dk=matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",fontFamily:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',themeVariables:dk?{background:"#111D31",primaryColor:"#16294A",primaryBorderColor:"#69C0FF",primaryTextColor:"#EAF2FF",lineColor:"#8398B6",secondaryColor:"#14223A",tertiaryColor:"#111D31",edgeLabelBackground:"#111D31",clusterBkg:"#14223A",clusterBorder:"#24395C"}:{background:"#FFFFFF",primaryColor:"#E6F0FD",primaryBorderColor:"#0B6BE0",primaryTextColor:"#0B2447",lineColor:"#6A819F",secondaryColor:"#EEF4FC",tertiaryColor:"#FFFFFF",edgeLabelBackground:"#FFFFFF",clusterBkg:"#F2F6FC",clusterBorder:"#DCE6F3"}});mermaid.run({querySelector:".md pre.mermaid"})});</script>
+<!-- omni-blog:foot (added by tools/build_blog.py) -->
+<section class="omni-foot"><div class="omni-foot-in"><div>Published on the <a href="../../">ZJU-OmniAI Blog</a> · 2026.10.29 · By Jiahao Chen, Acceleter, Lizhou Liang, KagaKouk0</div><div class="omni-cite">When sharing or citing, please link to https://zju-omniai.github.io/blog/awesome-jev/en/</div><div class="omni-pn"><a href="../../wall-oss-eval/"><small>← Newer</small>Steerable Mind, Clumsy Hands</a><a class="omni-older" href="../../closed-loop-vla/en/"><small>Older →</small>Closed-Loop VLA Agents</a></div><div class="omni-nav"><a href="../../">← Back to the blog</a><a href="https://github.com/ZJU-OmniAI">GitHub</a><a href="../../feed.xml">RSS</a></div></div></section>
+<!-- /omni-blog:foot -->
+</body>
+</html>
