@@ -1,0 +1,46 @@
+{
+ "closed_loop_vla_survey_assets/a2c2-fig1.png": {
+  "name": "closed_loop_vla_survey_assets-a2c2-fig1.png",
+  "sha": "c5ca38322858b1438adb993843ad4002d0a617a0"
+ },
+ "closed_loop_vla_survey_assets/ctrl-world-fig1.png": {
+  "name": "closed_loop_vla_survey_assets-ctrl-world-fig1.png",
+  "sha": "a521ea2afcda017e110158389fb2248ca0084c42"
+ },
+ "closed_loop_vla_survey_assets/dreamerv3-fig3a.png": {
+  "name": "closed_loop_vla_survey_assets-dreamerv3-fig3a.jpg",
+  "sha": "077c4348c0ae2c7949f557974a472fb33cedf78d"
+ },
+ "closed_loop_vla_survey_assets/dreamerv3-fig3b.png": {
+  "name": "closed_loop_vla_survey_assets-dreamerv3-fig3b.jpg",
+  "sha": "59068aaf28953522ff141970eee21eeab5afcc03"
+ },
+ "closed_loop_vla_survey_assets/vgps-fig1.png": {
+  "name": "closed_loop_vla_survey_assets-vgps-fig1.png",
+  "sha": "86fef753c6387f90d272284e83149c09ac475163"
+ },
+ "closed_loop_vla_survey_assets/vla-corrector-fig3.png": {
+  "name": "closed_loop_vla_survey_assets-vla-corrector-fig3.jpg",
+  "sha": "b76b8bded359e1387c38aad77bdf1f56516a7230"
+ },
+ "closed_loop_vla_survey_assets/vla-rl-fig2.png": {
+  "name": "closed_loop_vla_survey_assets-vla-rl-fig2.jpg",
+  "sha": "d8523c6a8279ccabb19f6a3b200f462bcd6bd42f"
+ },
+ "closed_loop_vla_survey_assets/vlaw-fig3.png": {
+  "name": "closed_loop_vla_survey_assets-vlaw-fig3.png",
+  "sha": "49e0d406475a15aef8f17bd0082c9f9c14b9e572"
+ },
+ "closed_loop_vla_survey_assets/world-vla-loop-fig2.png": {
+  "name": "closed_loop_vla_survey_assets-world-vla-loop-fig2.jpg",
+  "sha": "448f8cfe21fd292d008574dffa796f1cb79a4547"
+ },
+ "closed_loop_vla_survey_assets/world-vla-loop-fig3.png": {
+  "name": "closed_loop_vla_survey_assets-world-vla-loop-fig3.png",
+  "sha": "09bdea9e7cc8b3134a3835acc04fac0add3614df"
+ },
+ "closed_loop_vla_survey_assets/wovr-fig4.png": {
+  "name": "closed_loop_vla_survey_assets-wovr-fig4.png",
+  "sha": "390478ce5c402fe9d6d461db264c21d9321372e3"
+ }
+}

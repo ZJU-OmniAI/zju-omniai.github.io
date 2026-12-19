@@ -1,0 +1,22 @@
+{
+ "assets/figures/agra.png": {
+  "name": "assets-figures-agra.png",
+  "sha": "5281bf01e12b9b4778f576270f72ca0334e1c167"
+ },
+ "assets/figures/dreamzero.png": {
+  "name": "assets-figures-dreamzero.png",
+  "sha": "01aa019307f9ab327d28e450fd816af99785ff99"
+ },
+ "assets/figures/physisforcing.png": {
+  "name": "assets-figures-physisforcing.png",
+  "sha": "b4fc30787099274e6952aa41c8d3cacd4222835d"
+ },
+ "assets/figures/spatial-memory.png": {
+  "name": "assets-figures-spatial-memory.jpg",
+  "sha": "dab2b18a9c4ef2f8a8706611274bcdc269743923"
+ },
+ "assets/rednote-qr-code.jpg": {
+  "name": "assets-rednote-qr-code.jpg",
+  "sha": "5b7f872b9a8abfe3e8c32f88c32dfa60242d469b"
+ }
+}
