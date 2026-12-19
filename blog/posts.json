@@ -13,13 +13,92 @@
       "slug": "wall-oss-eval",
       "date": "2026-12-19",
       "type": "技术报告",
-      "tags": ["VLA", "真机评测", "具身小脑"],
+      "tags": [
+        "VLA",
+        "真机评测",
+        "具身小脑"
+      ],
       "title": "Steerable Mind, Clumsy Hands",
       "subtitle": "自回归 VLA 的真机评测：WALL-OSS-1.0 的语义可操控性、空间推理局限与知行鸿沟",
       "summary": "我们在真实双臂平台上零样本评测了 WALL-OSS-1.0：51 个任务、53 段视频。语言已经能在单步层面可靠地操控机器人，但空间推理和富接触操作明显滞后。",
-      "authors": ["OmniAI 团队"],
+      "authors": [
+        "OmniAI 团队"
+      ],
       "cover": "covers/wall-oss-eval.jpg",
       "cover_alt": "WALL-OSS-1.0 真机评测的四个发现：Emergent Steerability、Spatial Myopia、Knowing–Doing Gap、Residual Memorization"
+    },
+    {
+      "slug": "awesome-jev",
+      "date": "2026-10-29",
+      "type": "调研报告",
+      "tags": [
+        "Jev",
+        "Agent",
+        "具身智能"
+      ],
+      "title": "Jev：结构化决策模型及其在 Agent 与具身智能中的应用",
+      "subtitle": "从类型化判断出发，梳理状态表示、动作选择与执行反馈之间的关系",
+      "summary": "Jev 把一部分模型调用变成结构化判断：返回候选选择、等级评分、命题概率或图像定位。本文梳理它的接口与社区实现，以及在软件 Agent、机器人导航和局部控制中的用法与局限，附 72 页完整报告。",
+      "authors": [
+        "Jiahao Chen",
+        "Acceleter",
+        "Lizhou Liang",
+        "KagaKouk0"
+      ],
+      "cover": "covers/awesome-jev.jpg",
+      "cover_alt": "Jev 调研报告封面：共享状态与 Choice、Score、Noul、Box 四类判断",
+      "source": {
+        "repo": "ZJU-OmniAI/Awesome-Jev",
+        "file": "README_zh.md",
+        "en": "README.md"
+      }
+    },
+    {
+      "slug": "closed-loop-vla",
+      "date": "2026-07-23",
+      "type": "调研报告",
+      "tags": [
+        "VLA",
+        "闭环",
+        "世界模型",
+        "强化学习"
+      ],
+      "title": "Closed-Loop VLA Agents",
+      "subtitle": "从闭环执行到自主进化的机器人智能体",
+      "summary": "VLA 的进步不只来自更大的模型和更多示范数据，更来自反馈、预测与学习逐步进入机器人的决策闭环。本文按执行闭环、预测闭环、学习闭环三层梳理代表工作和开放问题。",
+      "authors": [
+        "OmniAI 团队"
+      ],
+      "cover": "covers/closed-loop-vla.jpg",
+      "cover_alt": "Closed-Loop VLA 调研报告封面：执行、预测、学习三个嵌套闭环",
+      "source": {
+        "repo": "ZJU-OmniAI/Awesome-Closed-Loop-VLA",
+        "file": "README_zh.md",
+        "en": "README.md"
+      }
+    },
+    {
+      "slug": "awesome-world-model",
+      "date": "2026-04-04",
+      "type": "调研报告",
+      "tags": [
+        "世界模型",
+        "World Action Model",
+        "具身智能"
+      ],
+      "title": "World Model：从环境表征、未来预测到具身行动",
+      "subtitle": "理解当前状态，预测动作后果，让想象中的未来参与真实世界的决策",
+      "summary": "从世界模型的基本概念讲起，介绍 World Action Models 怎样把预测用于动作生成，再按长期一致性、物理正确性、面向决策的表征等问题梳理代表工作、评测基准与开放问题。",
+      "authors": [
+        "OmniAI 团队"
+      ],
+      "cover": "covers/awesome-world-model.jpg",
+      "cover_alt": "World Model 调研报告封面：当前状态、动作与想象中的未来",
+      "source": {
+        "repo": "ZJU-OmniAI/Awesome-World-Model",
+        "file": "README_cn.md",
+        "en": "README.md"
+      }
     }
   ]
 }

@@ -18,7 +18,21 @@ blog/
   <slug>/...          its own videos, posters, images (relative paths)
   index.html, feed.xml, favicon.svg   generated, do not edit
 tools/build_blog.py   builds the above
+tools/sync_github_posts.py   generates posts kept in other repositories (see below)
+blog/vendor/          KaTeX 0.16.11 and Mermaid 11.4.1 (MIT), self-hosted for those posts
 ```
+
+### Posts written in other repositories
+
+Some surveys are written directly in a GitHub repository (for example the Chinese README of `Awesome-Closed-Loop-VLA`, `Awesome-World-Model`, `Awesome-Jev`). The repository stays where they are written and maintained; the blog shows a copy. Such a post has a `source` in `posts.json`:
+
+```json
+"source": {"repo": "ZJU-OmniAI/Awesome-Closed-Loop-VLA", "file": "README_zh.md", "en": "README.md"}
+```
+
+(`en` is the English version linked from the post; `ref` defaults to the default branch.) Do not edit `blog/<slug>/` of these posts by hand: `python3 tools/sync_github_posts.py [SLUG ...]` renders the file with GitHub's own Markdown renderer, copies its images into `blog/<slug>/assets/` (wide images scaled to 1600 px, so the post loads from github.io only, which also works in mainland China), points other relative links to the files on GitHub, writes the page (math by KaTeX and diagrams by Mermaid, both served from `blog/vendor/`), and runs `tools/build_blog.py`. The first `# Title` line and the language switch line are dropped; the header shows `title` and `subtitle` from `posts.json`. Set `GITHUB_TOKEN` to avoid the anonymous API rate limit.
+
+The workflow `.github/workflows/sync-blog.yml` runs the same script every day at 10:17 Beijing time (and on demand from the Actions tab) and publishes any change, so edits to those repositories reach the blog within a day. To add another one: make a 1280×720 cover, add the entry with `source` to `posts.json`, and run the script.
 
 ### Adding a post
 

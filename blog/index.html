@@ -93,14 +93,17 @@ footer a{color:var(--body)}footer a:hover{color:var(--brand)}
 <p class="label">最新文章</p>
 <a class="feature" href="wall-oss-eval/"><div class="cover"><img src="covers/wall-oss-eval.jpg" alt="WALL-OSS-1.0 真机评测的四个发现：Emergent Steerability、Spatial Myopia、Knowing–Doing Gap、Residual Memorization" width="1280" height="720"></div><div class="txt"><div class="meta"><span class="type">技术报告</span><time datetime="2026-12-19">2026.12.19</time><span class="tag">VLA</span><span class="tag">真机评测</span><span class="tag">具身小脑</span></div><h2>Steerable Mind, Clumsy Hands</h2><p class="sub">自回归 VLA 的真机评测：WALL-OSS-1.0 的语义可操控性、空间推理局限与知行鸿沟</p><p class="sum">我们在真实双臂平台上零样本评测了 WALL-OSS-1.0：51 个任务、53 段视频。语言已经能在单步层面可靠地操控机器人，但空间推理和富接触操作明显滞后。</p><div class="by"><span>OmniAI 团队</span><span class="go">阅读全文 →</span></div></div></a>
 <section class="archive" aria-labelledby="all">
-<div class="archive-head"><p class="label" id="all">全部文章 · 1 篇</p></div>
-<div class="year">2026</div><a class="row" href="wall-oss-eval/" data-type="技术报告"><time datetime="2026-12-19">12.19</time><span><span class="t">Steerable Mind, Clumsy Hands</span><span class="s">自回归 VLA 的真机评测：WALL-OSS-1.0 的语义可操控性、空间推理局限与知行鸿沟</span></span><span class="type">技术报告</span></a>
+<div class="archive-head"><p class="label" id="all">全部文章 · 4 篇</p><div class="chips" role="group" aria-label="按类型筛选"><button type="button" data-type="*" aria-pressed="true">全部</button><button type="button" data-type="技术报告" aria-pressed="false">技术报告</button><button type="button" data-type="调研报告" aria-pressed="false">调研报告</button></div></div>
+<div class="year">2026</div><a class="row" href="wall-oss-eval/" data-type="技术报告"><time datetime="2026-12-19">12.19</time><span><span class="t">Steerable Mind, Clumsy Hands</span><span class="s">自回归 VLA 的真机评测：WALL-OSS-1.0 的语义可操控性、空间推理局限与知行鸿沟</span></span><span class="type">技术报告</span></a><a class="row" href="awesome-jev/" data-type="调研报告"><time datetime="2026-10-29">10.29</time><span><span class="t">Jev：结构化决策模型及其在 Agent 与具身智能中的应用</span><span class="s">从类型化判断出发，梳理状态表示、动作选择与执行反馈之间的关系</span></span><span class="type">调研报告</span></a><a class="row" href="closed-loop-vla/" data-type="调研报告"><time datetime="2026-07-23">07.23</time><span><span class="t">Closed-Loop VLA Agents</span><span class="s">从闭环执行到自主进化的机器人智能体</span></span><span class="type">调研报告</span></a><a class="row" href="awesome-world-model/" data-type="调研报告"><time datetime="2026-04-04">04.04</time><span><span class="t">World Model：从环境表征、未来预测到具身行动</span><span class="s">理解当前状态，预测动作后果，让想象中的未来参与真实世界的决策</span></span><span class="type">调研报告</span></a>
 </section>
 </main>
 <footer><div class="wrap">
 <span>© 2026 ZJU-OmniAI · 浙江大学 · 文章版权归作者所有，转载请注明出处</span>
 <nav><a href="https://github.com/ZJU-OmniAI">GitHub 主页</a><a href="https://huggingface.co/OmniAI-ZJU">Hugging Face</a><a href="https://www.xiaohongshu.com/user/profile/68c51ab7000000001901f242">小红书</a><a href="feed.xml">RSS</a></nav>
 </div></footer>
-
+<script>(function(){var bs=document.querySelectorAll('.chips button'),rows=document.querySelectorAll('.row'),ys=document.querySelectorAll('.year');
+bs.forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.type;bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+rows.forEach(function(r){r.hidden=!(k==='*'||r.dataset.type===k)});
+ys.forEach(function(y){var any=false,n=y.nextElementSibling;while(n&&!n.classList.contains('year')){if(n.classList.contains('row')&&!n.hidden)any=true;n=n.nextElementSibling}y.hidden=!any})})})})();</script>
 </body>
 </html>

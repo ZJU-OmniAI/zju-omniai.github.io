@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World Model：从环境表征、未来预测到具身行动</title><!-- omni-blog:head (added by tools/build_blog.py) -->
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://zju-omniai.github.io/blog/awesome-world-model/">
+<link rel="alternate" type="application/rss+xml" title="ZJU-OmniAI Blog" href="../feed.xml">
+<meta name="description" content="从世界模型的基本概念讲起，介绍 World Action Models 怎样把预测用于动作生成，再按长期一致性、物理正确性、面向决策的表征等问题梳理代表工作、评测基准与开放问题。">
+<meta name="author" content="OmniAI 团队">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZJU-OmniAI Blog">
+<meta property="og:title" content="World Model：从环境表征、未来预测到具身行动 · 理解当前状态，预测动作后果，让想象中的未来参与真实世界的决策">
+<meta property="og:description" content="从世界模型的基本概念讲起，介绍 World Action Models 怎样把预测用于动作生成，再按长期一致性、物理正确性、面向决策的表征等问题梳理代表工作、评测基准与开放问题。">
+<meta property="og:url" content="https://zju-omniai.github.io/blog/awesome-world-model/">
+<meta property="article:published_time" content="2026-04-04">
+<meta property="og:image" content="https://zju-omniai.github.io/blog/covers/awesome-world-model.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0}
+.omni-bar{background:#0B2447;color:#EAF2FF;font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;position:relative;z-index:20}
+.omni-bar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px))}
+.omni-bar a{color:inherit;text-decoration:none}
+.omni-bar .omni-brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.01em;margin-right:auto}
+.omni-bar .omni-brand em{font-style:normal;font-weight:500;color:#9FC3F0;padding-left:8px;border-left:1px solid #2C4A78}
+.omni-bar .omni-logo{width:22px;height:22px;flex:none}
+.omni-bar .omni-links{display:flex;gap:16px;color:#B7C7DD}
+.omni-bar .omni-links a:hover{color:#FFFFFF}
+@media (max-width:520px){.omni-bar .omni-links .omni-hide{display:none}}
+.omni-foot{margin:56px 0 0;padding:28px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));background:#F2F6FC;border-top:1px solid #DCE6F3;color:#38526F;font:14px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif}
+.omni-foot-in{max-width:740px;margin:0 auto;display:grid;gap:10px}
+.omni-foot a{color:#0B6BE0;text-decoration:none}.omni-foot a:hover{text-decoration:underline}
+.omni-foot .omni-cite{font-size:13px;color:#6A819F;word-break:break-all}
+.omni-foot .omni-pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.omni-foot .omni-pn a{display:block;padding:12px 14px;border:1px solid #DCE6F3;border-radius:10px;background:#FFFFFF;color:#0B2447}
+.omni-foot .omni-pn a:hover{border-color:#0B6BE0;text-decoration:none}
+.omni-foot .omni-pn small{display:block;color:#6A819F;font-size:12px}
+.omni-foot .omni-pn .omni-older{grid-column:2;text-align:right}
+.omni-foot .omni-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
+@media (prefers-color-scheme:dark){
+.omni-foot{background:#0B1322;border-top-color:#24395C;color:#B7C7DD}
+.omni-foot a{color:#69C0FF}.omni-foot .omni-cite,.omni-foot .omni-pn small{color:#8398B6}
+.omni-foot .omni-pn a{background:#111D31;border-color:#24395C;color:#EAF2FF}}</style>
+<!-- /omni-blog:head -->
+
+<meta name="generator" content="tools/sync_github_posts.py from ZJU-OmniAI/Awesome-World-Model/README_cn.md">
+<style>:root{--bg:#F8FBFF;--surface:#FFFFFF;--sunk:#EEF4FC;--line:#DCE6F3;--ink:#0B2447;--body:#2C4563;--muted:#6A819F;
+--brand:#0B6BE0;--brand-ink:#0549A0;--brand-soft:#E6F0FD;--code:#F2F6FC;
+--note:#0B6BE0;--tip:#1C8754;--important:#5B4CC4;--warning:#B5830C;--caution:#C0453B;
+--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+--serif:"Source Serif 4","Songti SC","STSong","Noto Serif SC",Georgia,serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1322;--surface:#111D31;--sunk:#14223A;--line:#24395C;
+--ink:#EAF2FF;--body:#C3D1E4;--muted:#8398B6;--brand:#69C0FF;--brand-ink:#A3E3FF;--brand-soft:#16294A;--code:#14223A;
+--note:#69C0FF;--tip:#41BE7E;--important:#9086F2;--warning:#E1AE48;--caution:#E8776D;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16.5px/1.85 var(--sans);-webkit-font-smoothing:antialiased}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+header.ph{background:var(--surface);border-bottom:1px solid var(--line);padding:56px 0 36px}
+.kicker{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand)}
+header.ph h1{margin:0;color:var(--ink);font-family:var(--serif);font-size:clamp(30px,4.6vw,46px);line-height:1.18;letter-spacing:-.01em;text-wrap:balance}
+header.ph .sub{margin:14px 0 0;color:var(--ink);font-size:clamp(17px,2.2vw,20px);line-height:1.6}
+header.ph .meta{margin:16px 0 0;color:var(--muted);font-size:14px}
+.src{margin-top:28px}
+.src .box{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font-size:14.5px;line-height:1.7;color:var(--ink)}
+.src .box svg{flex:none;width:22px;height:22px;fill:currentColor}
+.src .box p{margin:0;flex:1 1 300px}
+.src .btns{display:flex;gap:8px;flex-wrap:wrap}
+.src .btn{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid var(--brand);color:var(--brand);font-weight:600;font-size:13.5px;white-space:nowrap}
+.src .btn.solid{background:var(--brand);color:var(--surface)}
+.src .btn:hover{text-decoration:none;filter:brightness(1.08)}
+article.md{padding-top:12px;padding-bottom:24px;overflow-wrap:break-word}
+.md h1,.md h2,.md h3,.md h4{color:var(--ink);line-height:1.4;scroll-margin-top:16px;position:relative}
+.md h1{font-size:26px;margin:56px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:var(--serif)}
+.md h2{font-size:22px;margin:44px 0 14px;font-family:var(--serif)}
+.md h1+h2{margin-top:24px}
+.md h3{font-size:18.5px;margin:32px 0 10px}
+.md h4{font-size:16.5px;margin:24px 0 8px}
+.md .anchor{margin-left:.4em;color:var(--muted);opacity:0;font-weight:400;text-decoration:none}
+.md h1:hover .anchor,.md h2:hover .anchor,.md h3:hover .anchor,.md h4:hover .anchor{opacity:1}
+.md p,.md ul,.md ol,.md blockquote,.md .table,.md pre,.md details,.md .markdown-alert{margin:0 0 16px}
+.md ul,.md ol{padding-left:1.6em}.md li+li{margin-top:4px}.md li>ul,.md li>ol{margin:4px 0 0}
+.md strong{color:var(--ink)}
+.md hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.md img{max-width:100%;height:auto;border-radius:8px}
+.md p>a>img:only-child,.md p>img:only-child{display:block;margin:8px auto;background:#fff;padding:6px;border:1px solid var(--line)}
+.md img[src*="shields.io"],.md img[src*="awesome.re"]{display:inline;background:none;padding:0;border:0;border-radius:0;margin:0}
+.md blockquote{padding:4px 0 4px 18px;border-left:3px solid var(--brand);color:var(--body)}
+.md blockquote p{margin:6px 0}
+.md code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.15em .4em;border-radius:5px}
+.md pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+.md pre code{background:none;padding:0;font-size:13.5px}
+.md pre.mermaid{background:var(--surface);text-align:center;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.md pre.mermaid[data-processed]{color:inherit}
+.md .table{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.md table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.65}
+.md th{background:var(--sunk);color:var(--ink);text-align:left;font-weight:700}
+.md th,.md td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.md td{min-width:96px}
+.md tr:last-child td{border-bottom:0}
+.md .math-display{display:block;overflow-x:auto;overflow-y:hidden;padding:6px 0;text-align:center}
+.md details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--surface)}
+.md summary{cursor:pointer;color:var(--ink);font-weight:600}
+.md .markdown-alert{padding:10px 16px;border-left:4px solid var(--note);background:var(--surface);border-radius:0 10px 10px 0}
+.md .markdown-alert-title{display:flex;align-items:center;gap:6px;font-weight:700;margin:0 0 4px;color:var(--note)}
+.md .markdown-alert-title svg{fill:currentColor}
+.md .markdown-alert-tip{border-color:var(--tip)}.md .markdown-alert-tip .markdown-alert-title{color:var(--tip)}
+.md .markdown-alert-important{border-color:var(--important)}.md .markdown-alert-important .markdown-alert-title{color:var(--important)}
+.md .markdown-alert-warning{border-color:var(--warning)}.md .markdown-alert-warning .markdown-alert-title{color:var(--warning)}
+.md .markdown-alert-caution{border-color:var(--caution)}.md .markdown-alert-caution .markdown-alert-title{color:var(--caution)}
+.md g-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.md .task-list-item{list-style:none}.md .task-list-item input{margin:0 .4em 0 -1.4em}
+.endsrc{margin-top:8px;margin-bottom:8px}
+@media (max-width:600px){body{font-size:16px}header.ph{padding:40px 0 28px}.md h1{font-size:23px}.md h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+</head>
+<body><!-- omni-blog:bar (added by tools/build_blog.py) -->
+<div class="omni-bar" role="navigation" aria-label="ZJU-OmniAI 博客"><div class="omni-bar-in"><a class="omni-brand" href="../"><svg class="omni-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="omniLogoBar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B6BE0"/><stop offset="1" stop-color="#5CC0FA"/></linearGradient></defs><circle cx="16" cy="16" r="10.5" fill="none" stroke="url(#omniLogoBar)" stroke-width="3"/><circle cx="16" cy="5.5" r="3.6" fill="#0B8A9A"/><circle cx="26.5" cy="16" r="3.6" fill="#1E5FD0"/><circle cx="16" cy="26.5" r="3.6" fill="#1C8754"/><circle cx="5.5" cy="16" r="3.6" fill="#5B4CC4"/></svg><span>ZJU-OmniAI</span><em>博客</em></a><span class="omni-links"><a href="../">全部文章</a><a class="omni-hide" href="https://github.com/ZJU-OmniAI">GitHub 主页</a></span></div></div>
+<!-- /omni-blog:bar -->
+
+<header class="ph"><div class="col">
+<p class="kicker">调研报告</p>
+<h1>World Model：从环境表征、未来预测到具身行动</h1>
+<p class="sub">理解当前状态，预测动作后果，让想象中的未来参与真实世界的决策</p>
+<p class="meta">首发 2026.04.04 · 最近更新 2026.10.30 · 作者：OmniAI 团队</p>
+</div></header>
+<div class="src col"><div class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><p>本文同步自 GitHub 仓库 <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model"><b>ZJU-OmniAI/Awesome-World-Model</b></a>，随仓库内容更新。欢迎 Star，也欢迎提 Issue 或 Pull Request 补充论文与纠错。</p><span class="btns"><a class="btn solid" href="https://github.com/ZJU-OmniAI/Awesome-World-Model">在 GitHub 上查看</a><a class="btn" href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/README.md">English version</a></span></div></div>
+<article class="md col">
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/eb41c9cad317de8c90f68a4283b8030bac94ad6fbb94709fb45d041da349025b/68747470733a2f2f617765736f6d652e72652f62616467652e737667" alt="Awesome" data-canonical-src="https://awesome.re/badge.svg" style="max-width: 100%;"></a><br>
+<a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/LICENSE.txt"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/3eafd48086fd5d817520fceb9a42b8a346b8451c80038127c89e3c7205f7d2a8/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4170616368652d2d322e302d626c75652e737667" alt="License: Apache-2.0" data-canonical-src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" style="max-width: 100%;"></a><br>
+<a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md"><img loading="lazy" decoding="async" src="https://camo.githubusercontent.com/50fc3ec381bf49445f2e1f7cbd7ec6d2f0b3ba4dc4049c458601b1b22e34a1d1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f5061706572732d36372d626c75652e737667" alt="Papers" data-canonical-src="https://img.shields.io/badge/Papers-67-blue.svg" style="max-width: 100%;"></a></p>
+<blockquote>
+<p><strong>世界模型：从环境表征、未来预测到具身行动。</strong></p>
+<p>理解当前状态，预测动作后果，让想象中的未来参与真实世界的决策。</p>
+</blockquote>
+<p>世界模型学习环境的内部表示及其变化规律，连接视觉理解、视频生成、模型式强化学习与机器人控制。面向具身智能，研究重点进一步落在三个问题上：<strong>模型预测什么，预测如何用于动作生成，以及预测能否在长期交互中保持可靠。</strong></p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md">论文索引</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/01-world-model-primer.md">世界模型基础</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/02-world-action-models.md">World Action Models</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/03-problem-taxonomy.md">关键问题与代表方法</a></p>
+<h2 id="目录">目录<a class="anchor" href="#%E7%9B%AE%E5%BD%95" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><a href="#primer">1. 世界模型科普</a></li>
+<li><a href="#wam">2. World Action Models：从预测到动作</a></li>
+<li><a href="#problems">3. 问题分类与代表工作</a></li>
+<li><a href="#evaluation">4. 评测基准与实验结果</a></li>
+<li><a href="#discussion">5. 开放问题</a></li>
+<li><a href="#resources">6. 论文与学习资源</a></li>
+</ul>
+<p><a id="primer"></a></p>
+<h2 id="1-世界模型科普">1. 世界模型科普<a class="anchor" href="#1-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E7%A7%91%E6%99%AE" aria-label="链接到本节">#</a></h2>
+<h3 id="11-状态表示与动态预测">1.1 状态表示与动态预测<a class="anchor" href="#11-%E7%8A%B6%E6%80%81%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%8A%A8%E6%80%81%E9%A2%84%E6%B5%8B" aria-label="链接到本节">#</a></h3>
+<p>机器人要把杯子推到桌面另一侧。当前图像呈现杯子的外观与位置，但速度、接触状态和被遮挡的部分，往往需要结合历史观察才能判断。世界模型首先形成内部状态，再预测候选动作将怎样改变杯子与周围环境。</p>
+<p><span class="math math-display">$$
+z_t = E(o_{\le t},a_{\lt t}),\qquad
+\hat z_{t+1} \sim p_\theta(z_{t+1}\mid z_t,a_t).
+$$</span></p>
+<p>这里 <span class="math">$o_t$</span> 为观察，$z_t$ 为内部状态，$a_t$ 为动作。状态可以采用潜在特征、对象集合、三维结构或记忆；未来状态可以解码为图像和视频，也可以直接用于规划或策略学习。<a href="https://arxiv.org/abs/1803.10122" rel="nofollow">World Models</a> 将视觉压缩、时序动态与控制结合；<a href="https://arxiv.org/abs/1912.01603" rel="nofollow">Dreamer</a> 进一步利用潜空间中的想象轨迹训练策略与价值模型。</p>
+<pre class="mermaid">flowchart LR
+    O[&quot;观察与历史&quot;] --&gt; S[&quot;内部状态与记忆&quot;]
+    S --&gt; W[&quot;世界动态预测&quot;]
+    A[&quot;候选动作&quot;] --&gt; W
+    W --&gt; F[&quot;未来状态与结果&quot;]
+    F --&gt; P[&quot;规划、评价与策略学习&quot;]
+    P --&gt; E[&quot;环境中执行&quot;]
+    E --&gt; O
+</pre>
+
+<p>世界模型与决策的联系可以发生在不同阶段：训练时生成想象轨迹，推理时比较候选动作，或向动作模型提供未来特征。预测范围、状态表示和使用方式，共同决定模型需要学习哪些环境规律。</p>
+<h3 id="12-从潜空间动态到交互世界">1.2 从潜空间动态到交互世界<a class="anchor" href="#12-%E4%BB%8E%E6%BD%9C%E7%A9%BA%E9%97%B4%E5%8A%A8%E6%80%81%E5%88%B0%E4%BA%A4%E4%BA%92%E4%B8%96%E7%95%8C" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>日期</th>
+<th>工作</th>
+<th>主要贡献</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2018-03-27</td>
+<td><a href="https://arxiv.org/abs/1803.10122" rel="nofollow">World Models</a></td>
+<td>通过视觉压缩与时序动态构建世界表示，研究在想象环境中学习控制</td>
+</tr>
+<tr>
+<td>2019-12-03</td>
+<td><a href="https://arxiv.org/abs/1912.01603" rel="nofollow">Dreamer</a></td>
+<td>从潜空间想象轨迹学习策略与价值</td>
+</tr>
+<tr>
+<td>2023-01-10</td>
+<td><a href="https://arxiv.org/abs/2301.04104" rel="nofollow">DreamerV3</a></td>
+<td>用统一配置在多类任务中学习世界模型与行为</td>
+</tr>
+<tr>
+<td>2023-01-19</td>
+<td><a href="https://arxiv.org/abs/2301.08243" rel="nofollow">I-JEPA</a></td>
+<td>通过预测图像区域的表征学习视觉特征</td>
+</tr>
+<tr>
+<td>2024-08-27</td>
+<td><a href="https://arxiv.org/abs/2408.14837" rel="nofollow">GameNGen</a></td>
+<td>以动作条件视频生成模拟 DOOM 游戏的交互变化</td>
+</tr>
+<tr>
+<td>2025-06-11</td>
+<td><a href="https://arxiv.org/abs/2506.09985" rel="nofollow">V-JEPA 2</a></td>
+<td>将视频表征学习、未来预测与机器人规划连接起来</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>这些工作发展出不同的预测目标：Dreamer 在潜空间学习动态，I-JEPA 预测图像区域表征，GameNGen 生成动作条件下的后续画面。I-JEPA 提供的是视觉表征学习方法；时间与动作条件则使预测进一步具备描述交互过程的能力。</p>
+<p>视频生成扩展了世界模型能够表达的场景与变化。<a href="https://openai.com/index/video-generation-models-as-world-simulators/" rel="nofollow">Sora</a> 探索视频模型的模拟能力，<a href="https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/" rel="nofollow">Genie 3</a> 则面向可交互的世界生成。用于控制时，模型还需要保持状态，并准确响应具体动作。</p>
+<h3 id="13-主要应用">1.3 主要应用<a class="anchor" href="#13-%E4%B8%BB%E8%A6%81%E5%BA%94%E7%94%A8" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>应用</th>
+<th>建模对象</th>
+<th>代表工作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>游戏与交互环境</td>
+<td>控制输入引起的场景与角色状态变化</td>
+<td><a href="https://arxiv.org/abs/2408.14837" rel="nofollow">GameNGen</a></td>
+</tr>
+<tr>
+<td>机器人操作</td>
+<td>对象运动、接触、视觉计划与机器人动作</td>
+<td><a href="https://arxiv.org/abs/2605.12090" rel="nofollow">World Action Models</a></td>
+</tr>
+<tr>
+<td>驾驶与交通场景</td>
+<td>道路参与者、运动轨迹与驾驶决策后果</td>
+<td><a href="https://arxiv.org/abs/2410.18072" rel="nofollow">WorldSimBench</a></td>
+</tr>
+<tr>
+<td>社会行为模拟</td>
+<td>个体记忆、计划与多智能体交互</td>
+<td><a href="https://arxiv.org/abs/2304.03442" rel="nofollow">Generative Agents</a></td>
+</tr>
+<tr>
+<td>网页智能体</td>
+<td>网页状态与候选操作的结果</td>
+<td><a href="https://arxiv.org/abs/2411.06559" rel="nofollow">WebDreamer</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>不同应用赋予“状态”和“动作”不同的含义。机器人操作尤其依赖对象几何、接触动态与本体约束，世界预测需要进一步连接到可执行的控制。</p>
+<p><a id="wam"></a></p>
+<h2 id="2-world-action-models从预测到动作">2. World Action Models：从预测到动作<a class="anchor" href="#2-world-action-models%E4%BB%8E%E9%A2%84%E6%B5%8B%E5%88%B0%E5%8A%A8%E4%BD%9C" aria-label="链接到本节">#</a></h2>
+<h3 id="21-世界模型与动作模型怎样连接">2.1 世界模型与动作模型怎样连接<a class="anchor" href="#21-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%8A%A8%E4%BD%9C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E8%BF%9E%E6%8E%A5" aria-label="链接到本节">#</a></h3>
+<p>World Action Models（WAM）将预测性世界建模与动作生成结合。VLA 策略根据观察和指令输出动作；动作条件世界模型预测给定动作的后果；目标条件视觉规划则生成与任务对应的未来状态。<a href="https://arxiv.org/abs/2605.12090" rel="nofollow">World Action Models: The Next Frontier in Embodied AI</a></p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>模型</th>
+<th>建模形式</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VLA 策略</td>
+<td><span class="math">$p(a\mid o,\ell)$</span></td>
+<td>根据观察与指令生成动作</td>
+</tr>
+<tr>
+<td>动作条件世界模型</td>
+<td><span class="math">$p(o'\mid o,a)$</span></td>
+<td>预测给定动作产生的未来观察</td>
+</tr>
+<tr>
+<td>目标条件视觉规划</td>
+<td><span class="math">$p(o'\mid o,\ell)$</span></td>
+<td>生成任务对应的视觉计划或子目标</td>
+</tr>
+<tr>
+<td>级联 WAM</td>
+<td><span class="math">$p(o'\mid o,\ell),p(a\mid o',o,\ell)$</span></td>
+<td>先预测未来，再从未来提取动作</td>
+</tr>
+<tr>
+<td>联合 WAM</td>
+<td><span class="math">$p(o',a\mid o,\ell)$</span></td>
+<td>共同学习未来观察与动作</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>其中 <span class="math">$o$</span> 为当前观察，$o'$ 为未来观察，$a$ 为动作，$\ell$ 为语言指令；模型还可以使用历史与机器人本体状态。未来也可以表示为潜在特征或运动轨迹，而无需生成完整 RGB 视频。</p>
+<h3 id="22-预测什么信息">2.2 预测什么信息<a class="anchor" href="#22-%E9%A2%84%E6%B5%8B%E4%BB%80%E4%B9%88%E4%BF%A1%E6%81%AF" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>预测目标</th>
+<th>对动作生成的作用</th>
+<th>代表工作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视频、关键帧与视觉子目标</td>
+<td>描述目标状态，分解长程任务</td>
+<td><a href="https://arxiv.org/abs/2302.00111" rel="nofollow">UniPi</a>、<a href="https://arxiv.org/abs/2310.10625" rel="nofollow">VLP</a>、<a href="https://arxiv.org/abs/2506.22007" rel="nofollow">RoboEnvision</a></td>
+</tr>
+<tr>
+<td>预测性特征与未来表征</td>
+<td>为策略提供动态信息，减少像素重建开销</td>
+<td><a href="https://arxiv.org/abs/2412.14803" rel="nofollow">VPP</a>、<a href="https://arxiv.org/abs/2505.15659" rel="nofollow">FLARE</a>、<a href="https://arxiv.org/abs/2606.15768" rel="nofollow">LaWAM</a></td>
+</tr>
+<tr>
+<td>几何、光流与对象轨迹</td>
+<td>表达对象在哪里、应该怎样移动</td>
+<td><a href="https://arxiv.org/abs/2407.15208" rel="nofollow">Im2Flow2Act</a>、<a href="https://arxiv.org/abs/2506.06199" rel="nofollow">3DFlowAction</a>、<a href="https://arxiv.org/abs/2607.06559" rel="nofollow">RynnWorld-4D</a></td>
+</tr>
+<tr>
+<td>触觉与接触状态</td>
+<td>补充视觉难以直接观察的物理交互</td>
+<td><a href="https://arxiv.org/abs/2606.08737" rel="nofollow">Dream-Tac</a>、<a href="https://arxiv.org/abs/2607.23783" rel="nofollow">N₀-TWAM</a></td>
+</tr>
+<tr>
+<td>价值、进度与任务结果</td>
+<td>评价候选动作，检测偏差并支持恢复</td>
+<td><a href="https://arxiv.org/abs/2601.16163" rel="nofollow">Cosmos Policy</a>、<a href="https://arxiv.org/abs/2606.01027" rel="nofollow">τ₀-WM</a>、<a href="https://arxiv.org/abs/2606.21088" rel="nofollow">MV-WAM</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>预测目标决定动作模块能够获得的信息。对象轨迹便于表达运动意图，触觉有助于描述接触，潜在特征则减少完整视频生成的负担。它们对抓取、移动、放置和精细插入的作用，取决于任务所需的几何与动态信息。</p>
+<h3 id="23-级联与联合建模">2.3 级联与联合建模<a class="anchor" href="#23-%E7%BA%A7%E8%81%94%E4%B8%8E%E8%81%94%E5%90%88%E5%BB%BA%E6%A8%A1" aria-label="链接到本节">#</a></h3>
+<pre class="mermaid">flowchart TB
+    W[&quot;World Action Models&quot;] --&gt; C[&quot;级联：通过预测接口生成动作&quot;]
+    W --&gt; J[&quot;联合：共同学习世界与动作&quot;]
+    C --&gt; CV[&quot;视觉计划与动作解码&quot;]
+    C --&gt; CG[&quot;几何或运动接口&quot;]
+    C --&gt; CL[&quot;预测特征与策略&quot;]
+    J --&gt; JA[&quot;自回归主干&quot;]
+    J --&gt; JS[&quot;共享主干扩散&quot;]
+    J --&gt; JM[&quot;多流或多专家扩散&quot;]
+</pre>
+
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>架构</th>
+<th>预测与动作的连接方式</th>
+<th>代表工作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>级联：视觉计划</td>
+<td>先生成未来画面，再由逆动力学模型或策略解码动作</td>
+<td><a href="https://arxiv.org/abs/2302.00111" rel="nofollow">UniPi</a>、<a href="https://arxiv.org/abs/2310.10625" rel="nofollow">VLP</a>、<a href="https://arxiv.org/abs/2607.19343" rel="nofollow">MVA</a></td>
+</tr>
+<tr>
+<td>级联：几何与运动</td>
+<td>预测对象运动，结合学习式策略、运动学或轨迹优化控制机器人</td>
+<td><a href="https://arxiv.org/abs/2310.08576" rel="nofollow">AVDC</a>、<a href="https://arxiv.org/abs/2407.15208" rel="nofollow">Im2Flow2Act</a>、<a href="https://arxiv.org/abs/2512.24766" rel="nofollow">Dream2Flow</a></td>
+</tr>
+<tr>
+<td>级联：预测特征</td>
+<td>将未来潜在特征或预测性中间特征输入动作模型</td>
+<td><a href="https://arxiv.org/abs/2406.13301" rel="nofollow">ARDuP</a>、<a href="https://arxiv.org/abs/2412.14803" rel="nofollow">VPP</a>、<a href="https://arxiv.org/abs/2607.06559" rel="nofollow">RynnWorld-4D</a></td>
+</tr>
+<tr>
+<td>联合：自回归主干</td>
+<td>世界预测与动作生成共享多模态序列模型</td>
+<td><a href="https://arxiv.org/abs/2506.21539" rel="nofollow">WorldVLA</a>、<a href="https://arxiv.org/abs/2511.17502" rel="nofollow">RynnVLA-002</a></td>
+</tr>
+<tr>
+<td>联合：共享主干扩散</td>
+<td>在共享模型中学习未来与动作目标</td>
+<td><a href="https://arxiv.org/abs/2504.02792" rel="nofollow">UWM</a>、<a href="https://arxiv.org/abs/2505.15659" rel="nofollow">FLARE</a>、<a href="https://arxiv.org/abs/2602.15922" rel="nofollow">DreamZero</a></td>
+</tr>
+<tr>
+<td>联合：多流或多专家扩散</td>
+<td>为不同模态保留分支，通过跨分支交互交换信息</td>
+<td><a href="https://arxiv.org/abs/2512.13030" rel="nofollow">Motus</a>、<a href="https://arxiv.org/abs/2601.21998" rel="nofollow">LingBot-VA</a>、<a href="https://arxiv.org/abs/2603.16666" rel="nofollow">Fast-WAM</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p><strong>视觉计划与运动接口。</strong> UniPi 用视觉未来表达任务，再通过逆动力学模型推断动作。Im2Flow2Act 将对象运动轨迹交给学习式控制策略，Dream2Flow 则从生成视频中恢复三维对象流并优化机器人动作。这类接口便于查看计划，也需要解决视觉目标与机器人运动、抓取和接触之间的对应关系。</p>
+<p><strong>预测特征与动作策略。</strong> VPP 读取视频模型中间层的预测性视觉特征，RynnWorld-4D 将 RGB、深度与光流的动态建模用于策略学习。省去完整视频解码后，动作模型仍需要从特征中获得对象变化、空间关系和交互信息。</p>
+<p><strong>联合世界与动作生成。</strong> WorldVLA 共享动作模式与世界预测模式；UWM 通过模态的条件与生成状态支持策略、前向动态和逆动力学等任务；DreamZero 使用联合视频动作 flow matching，并在执行中用真实观察更新生成上下文。联合训练可以共享动态信息，部署时如何生成动作则由具体模型决定。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="assets/assets-figures-dreamzero.png"><img loading="lazy" decoding="async" src="assets/assets-figures-dreamzero.png" alt="DreamZero 的联合视频动作训练与真实观察反馈" style="max-width: 100%;"></a></p>
+<p><em>图：<a href="https://arxiv.org/abs/2602.15922" rel="nofollow">DreamZero</a>。联合训练未来视频与动作，执行时通过真实观察更新上下文。</em></p>
+<h3 id="24-训练时预测部署时怎样使用">2.4 训练时预测，部署时怎样使用<a class="anchor" href="#24-%E8%AE%AD%E7%BB%83%E6%97%B6%E9%A2%84%E6%B5%8B%E9%83%A8%E7%BD%B2%E6%97%B6%E6%80%8E%E6%A0%B7%E4%BD%BF%E7%94%A8" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>工作</th>
+<th>未来信息参与训练的方式</th>
+<th>部署时使用的信息</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/abs/2506.21539" rel="nofollow">WorldVLA</a></td>
+<td>动作生成与世界预测共享主干</td>
+<td>动作模式直接生成动作</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2603.16666" rel="nofollow">Fast-WAM</a></td>
+<td>联合未来预测与动作学习，限制动作分支的可见信息</td>
+<td>当前帧世界特征与动作分支；移除未来分支</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2606.15768" rel="nofollow">LaWAM</a></td>
+<td>学习潜在动作及未来特征预测</td>
+<td>当前特征与预测的潜在子目标</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2602.15922" rel="nofollow">DreamZero</a></td>
+<td>联合视频动作生成</td>
+<td>联合预测过程与不断更新的真实观察</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2601.16163" rel="nofollow">Cosmos Policy</a></td>
+<td>将动作、状态与价值编码进视频潜在序列</td>
+<td>控制或规划所需的条件生成</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>训练期的未来监督可以改善动作表征，部署期的未来生成则引入额外计算。Fast-WAM 通过注意力结构约束训练中可用的信息，使推理能够移除未来分支；LaWAM 保留紧凑的未来特征；DreamZero 将视频与动作共同生成。它们分别探索了未来信息与推理成本之间的不同取舍。</p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/02-world-action-models.md">World Action Models：方法与架构</a></p>
+<p><a id="problems"></a></p>
+<h2 id="3-问题分类与代表工作">3. 问题分类与代表工作<a class="anchor" href="#3-%E9%97%AE%E9%A2%98%E5%88%86%E7%B1%BB%E4%B8%8E%E4%BB%A3%E8%A1%A8%E5%B7%A5%E4%BD%9C" aria-label="链接到本节">#</a></h2>
+<p>长期交互要求模型保存已经发生的变化，预测具体动作的后果，并向策略提供与任务有关的信息。记忆、物理动态与动作表征共同影响世界模型在决策中的可靠性。</p>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>研究问题</th>
+<th>典型困难</th>
+<th>主要方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>长期状态一致性</td>
+<td>回访时场景变化、遮挡后对象丢失、多阶段任务状态遗忘</td>
+<td>空间记忆、历史压缩、对象中心状态</td>
+</tr>
+<tr>
+<td>动作与物理正确性</td>
+<td>预测忽略动作、轨迹变形、接触关系错误</td>
+<td>精细动作对齐、结构监督、后训练</td>
+</tr>
+<tr>
+<td>面向动作决策的表征</td>
+<td>预测画面合理，策略却丢失关键几何或关注无关背景</td>
+<td>潜在子目标、动作相关特征对齐</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<h3 id="31-长期状态一致性">3.1 长期状态一致性<a class="anchor" href="#31-%E9%95%BF%E6%9C%9F%E7%8A%B6%E6%80%81%E4%B8%80%E8%87%B4%E6%80%A7" aria-label="链接到本节">#</a></h3>
+<p><strong>空间与情景记忆。</strong> <a href="https://arxiv.org/abs/2506.05284" rel="nofollow">Video World Models with Long-term Spatial Memory</a> 在线保存几何结构与历史参考帧，为回访区域提供空间与视觉参照。近期观察描述当前变化，长期记忆保留有限视频上下文之外的环境信息。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="assets/assets-figures-spatial-memory.jpg"><img loading="lazy" decoding="async" src="assets/assets-figures-spatial-memory.jpg" alt="Spatial Memory 的空间结构、历史参考帧与近期上下文" style="max-width: 100%;"></a></p>
+<p><em>图：<a href="https://arxiv.org/abs/2506.05284" rel="nofollow">Video World Models with Long-term Spatial Memory</a>。空间记忆与历史检索共同支撑长期预测。</em></p>
+<p><strong>压缩历史与流式生成。</strong> <a href="https://arxiv.org/abs/2512.04040" rel="nofollow">RELIC</a> 将历史压缩为潜在 token，并结合动作与相机位姿信息支持因果流式生成。<a href="https://arxiv.org/abs/2604.16484" rel="nofollow">DexWorldModel</a> 则结合语义状态、TTT Memory 与异步推理，减少随历史增长的存储和串行计算开销。</p>
+<p><strong>对象状态与多阶段规划。</strong> <a href="https://arxiv.org/abs/2606.08775" rel="nofollow">WorldDP</a> 在对象中心状态上学习动态，高层规划子目标，低层使用 Diffusion Policy 执行。多阶段规划依赖正确的对象状态；更长时间的交互还要求持续维护对象身份、遮挡后的状态及已经完成的任务。</p>
+<p>空间记忆适合保存布局，压缩记忆控制历史开销，对象表示便于规划。动态环境仍需要解决旧状态何时失效，以及接触、移动和任务进展怎样写入记忆。</p>
+<h3 id="32-动作与物理正确性">3.2 动作与物理正确性<a class="anchor" href="#32-%E5%8A%A8%E4%BD%9C%E4%B8%8E%E7%89%A9%E7%90%86%E6%AD%A3%E7%A1%AE%E6%80%A7" aria-label="链接到本节">#</a></h3>
+<p><strong>精细动作条件。</strong> <a href="https://arxiv.org/abs/2510.10125" rel="nofollow">Ctrl-World</a> 将逐帧动作条件、多视角预测与历史检索结合，使生成环境能够响应机器人控制并支持策略评估。动作与预测帧之间的时间对应，决定了模型能否区分方向、幅度与执行顺序不同的操作。</p>
+<p><strong>结构监督。</strong> <a href="https://arxiv.org/abs/2606.28128" rel="nofollow">PhysisForcing</a> 用点轨迹约束局部运动，用实体关系监督交互结构，将训练重点放到对象运动与相互作用上。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="assets/assets-figures-physisforcing.png"><img loading="lazy" decoding="async" src="assets/assets-figures-physisforcing.png" alt="PhysisForcing 的点轨迹监督与实体关系对齐" style="max-width: 100%;"></a></p>
+<p><em>图：<a href="https://arxiv.org/abs/2606.28128" rel="nofollow">PhysisForcing</a>。局部轨迹与实体关系分别约束运动和交互结构。</em></p>
+<p><strong>后训练。</strong> <a href="https://arxiv.org/abs/2603.17808" rel="nofollow">EVA</a> 使用逆动力学模型将视频解码为动作，以速度、加速度和本体限制等构造奖励；<a href="https://arxiv.org/abs/2603.23376" rel="nofollow">ABot-PhysWorld</a> 分别评价物理合理性与动作一致性，并进行偏好优化。两者将控制约束或物理评价反馈到生成模型，但效果仍受动作解码器、评价模型与训练数据覆盖的影响。</p>
+<p>几何连续性、接触关系与动作可执行性分别对应不同的约束。改变动作、反转轨迹或引入失败操作，可以检验模型是否真正预测了这些变化的后果。</p>
+<h3 id="33-面向动作决策的表征">3.3 面向动作决策的表征<a class="anchor" href="#33-%E9%9D%A2%E5%90%91%E5%8A%A8%E4%BD%9C%E5%86%B3%E7%AD%96%E7%9A%84%E8%A1%A8%E5%BE%81" aria-label="链接到本节">#</a></h3>
+<p><strong>紧凑的未来子目标。</strong> <a href="https://arxiv.org/abs/2606.15768" rel="nofollow">LaWAM</a> 在视觉特征空间学习潜在动作与未来预测，让动作模块同时读取当前特征和预测子目标。模型减少外观重建的同时，需要保留精细操作所需的几何和动态。</p>
+<p><strong>世界特征与动作解码的对齐。</strong> <a href="https://arxiv.org/abs/2606.12217" rel="nofollow">AGRA</a> 研究视频生成特征与动作头之间的联系，利用视觉教师的空间语义信息对齐世界模型中间特征，改善动作相关区域的表示。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="assets/assets-figures-agra.png"><img loading="lazy" decoding="async" src="assets/assets-figures-agra.png" alt="AGRA 的世界特征与动作表征对齐" style="max-width: 100%;"></a></p>
+<p><em>图：<a href="https://arxiv.org/abs/2606.12217" rel="nofollow">Making Foresight Actionable</a>。视觉教师引导世界模型的空间语义特征，用于动作解码。</em></p>
+<p>面向动作的预测需要保留能够区分操作后果的信息。对象位置、运动方向和接触状态的价值，取决于任务对精度、泛化与实时性的要求。</p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/03-problem-taxonomy.md">关键问题、方法细节与实验分析</a></p>
+<p><a id="evaluation"></a></p>
+<h2 id="4-评测基准与实验结果">4. 评测基准与实验结果<a class="anchor" href="#4-%E8%AF%84%E6%B5%8B%E5%9F%BA%E5%87%86%E4%B8%8E%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C" aria-label="链接到本节">#</a></h2>
+<h3 id="41-评测什么能力">4.1 评测什么能力<a class="anchor" href="#41-%E8%AF%84%E6%B5%8B%E4%BB%80%E4%B9%88%E8%83%BD%E5%8A%9B" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>方向</th>
+<th>基准或任务</th>
+<th>评测内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视觉质量与控制效果</td>
+<td><a href="https://arxiv.org/abs/2410.18072" rel="nofollow">WorldSimBench</a></td>
+<td>感知质量，以及世界预测参与决策时的效果</td>
+</tr>
+<tr>
+<td>物理预测</td>
+<td><a href="https://arxiv.org/abs/2501.09038" rel="nofollow">Physics-IQ</a></td>
+<td>特定物理场景中未来演化的正确性</td>
+</tr>
+<tr>
+<td>具身视频生成</td>
+<td><a href="https://arxiv.org/abs/2505.09694" rel="nofollow">EWMBench</a></td>
+<td>场景、运动与语义质量</td>
+</tr>
+<tr>
+<td>视频理解与推理</td>
+<td><a href="https://arxiv.org/abs/2406.08407" rel="nofollow">MMWorld</a></td>
+<td>跨学科视频问答与推理</td>
+</tr>
+<tr>
+<td>机器人操作</td>
+<td>LIBERO、RoboTwin、RoboCasa 与真机任务</td>
+<td>任务成功率、跨场景泛化与执行稳定性</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>预测质量、任务成功率与运行效率对应不同能力。长期预测需要关注状态漂移，动作条件模型需要关注对控制变化的响应，策略则需要在完整任务中验证预测带来的收益。</p>
+<h3 id="42-代表实验">4.2 代表实验<a class="anchor" href="#42-%E4%BB%A3%E8%A1%A8%E5%AE%9E%E9%AA%8C" aria-label="链接到本节">#</a></h3>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>工作</th>
+<th>实验设置</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/html/2606.08775v1" rel="nofollow">WorldDP</a></td>
+<td>Cube-Triple；完成全部三个方块的操作</td>
+<td>成功率 30%，对比 HECRL* 的 12%</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2603.17808v1" rel="nofollow">EVA</a></td>
+<td>真机 Seen / OOD 各 5 个任务，每任务 20 次；比较加入 RL 前后</td>
+<td>Seen：52% → 64%；OOD：42% → 60%</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2606.12217v1" rel="nofollow">AGRA</a></td>
+<td>RoboCasa GR1，10% 训练数据，Unseen Combinations</td>
+<td>WAM：59.57%；AGRA-ActionCondPass：66.28%</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2512.04040v1" rel="nofollow">RELIC</a></td>
+<td>14B 模型，4 × H100</td>
+<td>视频生成吞吐 16 FPS</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>视频生成吞吐、动作块预测延迟与机器人控制频率属于不同环节。例如，<a href="https://arxiv.org/html/2606.15768v2" rel="nofollow">LaWAM</a> 的 187 ms/action chunk 使用 A100、BF16 和 10 步动作去噪，计时范围为模型计算。部署中的观察更新、动作执行和异步调度，还会影响端到端响应速度。</p>
+<p><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/03-problem-taxonomy.md#evidence">更多实验结果与设置</a></p>
+<p><a id="discussion"></a></p>
+<h2 id="5-开放问题">5. 开放问题<a class="anchor" href="#5-%E5%BC%80%E6%94%BE%E9%97%AE%E9%A2%98" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><strong>长期状态与短时动态如何协同？</strong> 对象身份和空间布局需要长期保持，接触与运动状态需要快速更新。分层状态能否同时改善回访一致性与精细控制？</li>
+<li><strong>记忆应保存和检索什么？</strong> 关键接触、对象移动和任务阶段转换具有不同的信息价值。任务、位置与候选动作如何共同决定记忆的写入、检索和修正？</li>
+<li><strong>物理预测如何反映真实控制能力？</strong> 轨迹、关系与动作约束的改善，能否稳定转化为任务成功率？失败轨迹和分布外动作如何参与训练与评价？</li>
+<li><strong>怎样在固定计算预算下选择预测目标？</strong> RGB、潜在特征、几何与触觉在不同任务中各有作用。训练期未来监督、部署期子目标预测与多步想象，应如何分配计算资源？</li>
+</ul>
+<p><a id="resources"></a></p>
+<h2 id="6-论文与学习资源">6. 论文与学习资源<a class="anchor" href="#6-%E8%AE%BA%E6%96%87%E4%B8%8E%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%BA%90" aria-label="链接到本节">#</a></h2>
+<markdown-accessiblity-table><div class="table"><table role="table">
+<thead>
+<tr>
+<th>主题</th>
+<th>论文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>世界模型基础</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#foundations">基础研究</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#surveys">综述</a></td>
+</tr>
+<tr>
+<td>预测与动作生成</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-visual-planning">视觉规划</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-geometry-motion">几何与运动</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-representation">预测表征</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-joint">联合建模</a></td>
+</tr>
+<tr>
+<td>决策与部署</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-feedback">价值与反馈</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-tactile">触觉与接触</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#wam-efficiency">高效推理</a></td>
+</tr>
+<tr>
+<td>关键问题与评测</td>
+<td><a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#problem-memory">状态与记忆</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#problem-physics">动作与物理</a> · <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/docs/paper-index.md#benchmarks">评测基准</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p><a href="https://world-model-tutorial.github.io/" rel="nofollow">CVPR 2025 Tutorial: From Video Generation to World Model</a></p>
+<details>
+<summary>社区交流</summary>
+<a target="_blank" rel="noopener noreferrer" href="assets/assets-rednote-qr-code.jpg"><img loading="lazy" decoding="async" src="assets/assets-rednote-qr-code.jpg" alt="小红书社区二维码" width="220" style="max-width: 100%;"></a>
+</details>
+</article>
+<div class="endsrc src col"><div class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><p>本文同步自 GitHub 仓库 <a href="https://github.com/ZJU-OmniAI/Awesome-World-Model"><b>ZJU-OmniAI/Awesome-World-Model</b></a>，随仓库内容更新。欢迎 Star，也欢迎提 Issue 或 Pull Request 补充论文与纠错。</p><span class="btns"><a class="btn solid" href="https://github.com/ZJU-OmniAI/Awesome-World-Model">在 GitHub 上查看</a><a class="btn" href="https://github.com/ZJU-OmniAI/Awesome-World-Model/blob/main/README.md">English version</a></span></div></div>
+<link rel="stylesheet" href="../vendor/katex-0.16.11/katex.min.css"><script defer src="../vendor/katex-0.16.11/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){if(!window.katex)return;document.querySelectorAll(".md .math").forEach(function(el){var d=el.classList.contains("math-display"),t=el.textContent.trim();t=d?t.replace(/^\$\$|\$\$$/g,""):t.replace(/^\$`?|`?\$$/g,"");try{katex.render(t,el,{displayMode:d,throwOnError:false,strict:false})}catch(e){}})});</script>
+<script defer src="../vendor/mermaid-11.4.1/mermaid.min.js"></script><script>addEventListener("DOMContentLoaded",function(){if(!window.mermaid)return;var dk=matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",fontFamily:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',themeVariables:dk?{background:"#111D31",primaryColor:"#16294A",primaryBorderColor:"#69C0FF",primaryTextColor:"#EAF2FF",lineColor:"#8398B6",secondaryColor:"#14223A",tertiaryColor:"#111D31",edgeLabelBackground:"#111D31",clusterBkg:"#14223A",clusterBorder:"#24395C"}:{background:"#FFFFFF",primaryColor:"#E6F0FD",primaryBorderColor:"#0B6BE0",primaryTextColor:"#0B2447",lineColor:"#6A819F",secondaryColor:"#EEF4FC",tertiaryColor:"#FFFFFF",edgeLabelBackground:"#FFFFFF",clusterBkg:"#F2F6FC",clusterBorder:"#DCE6F3"}});mermaid.run({querySelector:".md pre.mermaid"})});</script>
+<!-- omni-blog:foot (added by tools/build_blog.py) -->
+<section class="omni-foot"><div class="omni-foot-in"><div>本文发表于 <a href="../">ZJU-OmniAI 博客</a> · 2026.04.04 · 作者：OmniAI 团队</div><div class="omni-cite">转载或引用请注明出处：https://zju-omniai.github.io/blog/awesome-world-model/</div><div class="omni-pn"><a href="../closed-loop-vla/"><small>← 较新的文章</small>Closed-Loop VLA Agents</a></div><div class="omni-nav"><a href="../">← 返回博客首页</a><a href="https://github.com/ZJU-OmniAI">GitHub 主页</a><a href="../feed.xml">RSS 订阅</a></div></div></section>
+<!-- /omni-blog:foot -->
+</body>
+</html>
