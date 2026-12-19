@@ -1,0 +1,25 @@
+{
+  "site": {
+    "title": "ZJU-OmniAI Blog",
+    "title_zh": "OmniAI 博客",
+    "url": "https://zju-omniai.github.io/blog/",
+    "description": "浙江大学 OmniAI 团队的技术报告、模型评测与研究笔记。从数字世界到物理世界：感知 → 推理 → 行动 → 记忆。",
+    "github": "https://github.com/ZJU-OmniAI",
+    "huggingface": "https://huggingface.co/OmniAI-ZJU",
+    "xiaohongshu": "https://www.xiaohongshu.com/user/profile/68c51ab7000000001901f242"
+  },
+  "posts": [
+    {
+      "slug": "wall-oss-eval",
+      "date": "2026-12-19",
+      "type": "技术报告",
+      "tags": ["VLA", "真机评测", "具身小脑"],
+      "title": "Steerable Mind, Clumsy Hands",
+      "subtitle": "自回归 VLA 的真机评测：WALL-OSS-1.0 的语义可操控性、空间推理局限与知行鸿沟",
+      "summary": "我们在真实双臂平台上零样本评测了 WALL-OSS-1.0：51 个任务、53 段视频。语言已经能在单步层面可靠地操控机器人，但空间推理和富接触操作明显滞后。",
+      "authors": ["OmniAI 团队"],
+      "cover": "covers/wall-oss-eval.jpg",
+      "cover_alt": "WALL-OSS-1.0 真机评测的四个发现：Emergent Steerability、Spatial Myopia、Knowing–Doing Gap、Residual Memorization"
+    }
+  ]
+}
